@@ -17,22 +17,58 @@ logging.basicConfig(
 )
 
 
-def get_provenance_record(caption, ancestor_files):
-    """Create a provenance record describing the diagnostic data and plot."""
-    # Associated recipe uses contain caption strings with placeholders
-    # like {long_name} that are now populated from attributes dictionary.
-    # Note that for simple recipes, caption can be set here as a simple string.
+AUTHORS = ["righi_mattia"]
+DEFAULT_DOMAINS = ("reg", "trop")
+DEFAULT_REALMS = ("atmos", "ocean")
+DEFAULT_THEMES = ("phys", "varmodes")
 
-    # Ensure ancestor_files is a list
-    if not isinstance(ancestor_files, list):
-        ancestor_files = [ancestor_files] if ancestor_files else []
 
+def flatten_filenames(*file_groups):
+    """Return a sorted, de-duplicated flat list of file paths.
+
+    Accepts any mix of single paths and (nested) lists, sets or tuples.
+    """
+    flat = set()
+
+    def _add(item):
+        if isinstance(item, (list, set, tuple)):
+            for sub_item in item:
+                _add(sub_item)
+        elif item:
+            flat.add(str(item))
+
+    _add(file_groups)
+    return sorted(flat)
+
+
+def get_provenance_record(
+    caption,
+    ancestor_files,
+    *,
+    statistics=None,
+    plot_types=None,
+    domains=DEFAULT_DOMAINS,
+    realms=DEFAULT_REALMS,
+    themes=DEFAULT_THEMES,
+):
+    """Create an ESMValTool provenance record for a diagnostic output.
+
+    Tag values must be keys defined in ``esmvaltool/config-references.yml``.
+    ``statistics`` and ``plot_types`` are only added when provided.
+    """
     logger.debug("Creating provenance record.")
     record = {
-        "caption": caption,
-        "ancestors": ancestor_files,
-        "authors": ["righi_mattia"],
+        "caption": caption.replace("**", "").strip(),
+        "ancestors": flatten_filenames(ancestor_files),
+        "authors": list(AUTHORS),
+        "domains": list(domains),
+        "realms": list(realms),
+        "themes": list(themes),
     }
+    if statistics:
+        record["statistics"] = list(statistics)
+    if plot_types:
+        record["plot_types"] = list(plot_types)
     return record
 
 
@@ -143,7 +179,12 @@ def compute_cube_diff(cfg, dict1, dict2, output_basename):
     # Save output
     save_prefix = get_prefix(files)
     save_string = f"{save_prefix}_{output_basename}_{dataset1}"
-    provenance_record = get_provenance_record(save_string, files)
+    provenance_record = get_provenance_record(
+        f"Difference between two {output_basename} inputs for {dataset1} "
+        "(first minus second).",
+        files,
+        statistics=["diff"],
+    )
     save_data(save_string, provenance_record, cfg, diff_cube)
 
     return diff_results
@@ -174,199 +215,191 @@ def compute_cube_skew(cfg, input_dict, output_basename):
     # Save output
     save_prefix = get_prefix(file)
     save_string = f"{save_prefix}_{output_basename}_{dataset}"
-    provenance_record = get_provenance_record(save_string, file)
+    provenance_record = get_provenance_record(
+        f"Skewness of {output_basename} for {dataset}.",
+        file,
+        statistics=["other"],
+    )
     save_data(save_string, provenance_record, cfg, skew_cube)
 
     return skew_results
 
 
-def iso_depth_3d(CT_cube, t):
-    """
-    Compute the depth of a given isotherm for a 3D Iris cube.
+def _get_iso_depth_layout(cube, time_measure):
+    """Return depth metadata and the output axis order."""
+    expected_ndim = 4 if time_measure is not None else 3
+    if cube.ndim != expected_ndim:
+        message = (
+            f"Expected a {expected_ndim}D temperature cube, got {cube.ndim}D"
+        )
+        raise ValueError(message)
 
-    Parameters
-    ----------
-    CT_cube : iris.cube.Cube
-        Conservative Temperature cube with dimensions
-        (depth, latitude, longitude)
-    p : array_like
-        1D array of depth levels (must match the depth coordinate of CT_cube)
-    t : float
-        Temperature of the isotherm
+    depth_coord = cube.coord("depth")
+    depth_dims = cube.coord_dims(depth_coord)
+    if len(depth_dims) != 1:
+        message = "The depth coordinate must span exactly one cube axis"
+        raise ValueError(message)
+    depth_dim = depth_dims[0]
+    depths = np.asarray(depth_coord.points, dtype=float)
+    if depths.ndim != 1 or len(depths) != cube.shape[depth_dim]:
+        message = "Depth points must match the cube's depth dimension"
+        raise ValueError(message)
 
-    Returns
-    -------
-    iso_depth_array : np.ndarray
-        2D array (latitude, longitude) of isotherm depths
-    """
-
-    # Extract data and mask
-    CT = CT_cube.data  # shape: (depth, lat, lon)
-    mask = ma.getmask(CT)
-
-    p_coord = CT_cube.coord("depth")
-    p = p_coord.points
-
-    # Apply mask to pressure array
-    p = np.broadcast_to(
-        p[:, np.newaxis, np.newaxis], CT.shape
-    )  # Expand depth to match cube shape
-    p = ma.masked_array(p, mask=mask)
-
-    # Create output array for isotherm depth
-    # Shape (lat, lon)
-    iso_depth_array = np.full(CT.shape[1:], np.nan)
-
-    # Loop through each latitude and longitude point
-    for j in range(CT.shape[1]):  # Latitude
-        for i in range(CT.shape[2]):  # Longitude
-            # Extract 1D vertical profile at (lat, lon)
-            CT_profile = CT[:, j, i]
-            p_profile = p[:, j, i]
-
-            # Check for missing data
-            if np.all(
-                CT_profile.mask
-            ):  
-                continue  # Skip if all values are masked
-            # Find the index where CT crosses the isotherm t
-            idx_mld = CT_profile > t
-
-            if not np.any(idx_mld):
-                continue  # Skip if no crossing found
-
-            idx_max = p_profile[idx_mld].argmax()
-
-            # Ensure valid interpolation index
-            if idx_max >= len(p_profile) - 1:
-                continue  # Skip if no valid interpolation
-
-            # Linear interpolation between depth levels
-            len_inter = (
-                (CT_profile[idx_max] - t)
-                / (CT_profile[idx_max] - CT_profile[idx_max + 1])
-            ) * (p_profile[idx_max + 1] - p_profile[idx_max])
-
-            # Compute isotherm depth
-            iso_depth_array[j, i] = p_profile[idx_max] + len_inter
-
-    iso_depth_array = np.nan_to_num(iso_depth_array, nan=1e20)
-
-    # Create new cube with same lat/lon coordinates
-    lat_coord = CT_cube.coord("latitude")
-    is_2d_coords = lat_coord.ndim == 2
-    if is_2d_coords:
-        iso_cube = iris.cube.Cube(
-            iso_depth_array,
-            long_name=f"Isotherm Depth ({t} $^\\circ$C)",
-            units=p_coord.units,
-            aux_coords_and_dims=[
-                (CT_cube.coord("latitude"), (0, 1)),
-                (CT_cube.coord("longitude"), (0, 1)),
-            ],
+    if time_measure is None:
+        output_source_dims = tuple(
+            dim for dim in range(cube.ndim) if dim != depth_dim
         )
     else:
-        iso_cube = iris.cube.Cube(
-            iso_depth_array,
-            long_name=f"Isotherm Depth ({t} $^\\circ$C)",
-            units=p_coord.units,
-            aux_coords_and_dims=[
-                (CT_cube.coord("latitude"), 0),
-                (CT_cube.coord("longitude"), 1),
-            ],
+        time_coord = cube.coord(time_measure)
+        time_dims = cube.coord_dims(time_coord)
+        if len(time_dims) != 1 or time_dims[0] == depth_dim:
+            message = (
+                f"The {time_measure!r} coordinate must span one "
+                "non-depth cube axis"
+            )
+            raise ValueError(message)
+        time_dim = time_dims[0]
+        output_source_dims = (
+            time_dim,
+            *(
+                dim
+                for dim in range(cube.ndim)
+                if dim not in (depth_dim, time_dim)
+            ),
         )
 
+    depth_order = np.argsort(np.abs(depths), kind="stable")
+    return (
+        depth_coord,
+        depth_dim,
+        depths[depth_order],
+        output_source_dims,
+        depth_order,
+    )
+
+
+def _first_isotherm_crossing(profile, depths, target):
+    """Return the first valid crossing in a depth-ordered profile."""
+    profile = ma.asarray(profile, dtype=float)
+    temperatures = np.asarray(ma.filled(profile, np.nan), dtype=float)
+    valid = (
+        ~ma.getmaskarray(profile)
+        & np.isfinite(temperatures)
+        & np.isfinite(depths)
+    )
+
+    for level, temperature in enumerate(temperatures):
+        if not valid[level]:
+            continue
+        if temperature == target:
+            return depths[level]
+        if level == len(depths) - 1 or not valid[level + 1]:
+            continue
+
+        next_temperature = temperatures[level + 1]
+        if not (
+            (temperature < target < next_temperature)
+            or (next_temperature < target < temperature)
+        ):
+            continue
+
+        fraction = (target - temperature) / (
+            next_temperature - temperature
+        )
+        return depths[level] + fraction * (depths[level + 1] - depths[level])
+    return None
+
+
+def _create_iso_depth_cube(
+    cube,
+    target,
+    output_data,
+    output_mask,
+    depth_coord,
+    depth_dim,
+    output_source_dims,
+):
+    """Create the isotherm result cube with the source's remaining coords."""
+    iso_cube = iris.cube.Cube(
+        ma.array(output_data, mask=output_mask),
+        long_name=f"Isotherm Depth ({target} $^\\circ$C)",
+        units=depth_coord.units,
+    )
+    source_to_output_dim = {
+        source_dim: output_dim
+        for output_dim, source_dim in enumerate(output_source_dims)
+    }
+    for coord in cube.coords():
+        coord_dims = cube.coord_dims(coord)
+        if depth_dim in coord_dims:
+            continue
+
+        output_dims = tuple(
+            source_to_output_dim[source_dim] for source_dim in coord_dims
+        )
+        if isinstance(coord, iris.coords.DimCoord) and len(output_dims) == 1:
+            iso_cube.add_dim_coord(coord.copy(), output_dims[0])
+        else:
+            iso_cube.add_aux_coord(coord.copy(), output_dims)
     return iso_cube
+
+
+def _iso_depth_cube(cube, target, time_measure=None):
+    """Calculate the first isotherm crossing from shallow to deep."""
+    if not np.isfinite(target):
+        message = f"Isotherm target must be finite, got {target}"
+        raise ValueError(message)
+
+    (
+        depth_coord,
+        depth_dim,
+        depths,
+        output_source_dims,
+        depth_order,
+    ) = _get_iso_depth_layout(cube, time_measure)
+    data = ma.asarray(cube.data, dtype=float)
+    canonical_data = ma.transpose(
+        data, axes=(depth_dim, *output_source_dims),
+    )[depth_order]
+
+    output_shape = canonical_data.shape[1:]
+    output_data = np.full(output_shape, np.nan, dtype=float)
+    output_mask = np.ones(output_shape, dtype=bool)
+    for output_index in np.ndindex(output_shape):
+        profile = canonical_data[(slice(None), *output_index)]
+        crossing = _first_isotherm_crossing(profile, depths, target)
+        if crossing is None:
+            continue
+        output_data[output_index] = crossing
+        output_mask[output_index] = False
+
+    return _create_iso_depth_cube(
+        cube,
+        target,
+        output_data,
+        output_mask,
+        depth_coord,
+        depth_dim,
+        output_source_dims,
+    )
+
+
+def iso_depth_3d(CT_cube, t):
+    """Compute first shallow-to-deep isotherm crossings in a 3D cube.
+
+    The input must contain depth, latitude, and longitude coordinates. The
+    dimension order is read from the Iris coordinates. Profiles without a
+    valid crossing are masked in the returned latitude-longitude cube.
+    """
+    return _iso_depth_cube(CT_cube, t)
 
 
 def iso_depth_4d(CT_cube, t, time_measure):
+    """Compute first shallow-to-deep isotherm crossings in a 4D cube.
+
+    The input must contain depth, the coordinate named by ``time_measure``,
+    latitude, and longitude. The dimension order is read from the Iris
+    coordinates. The returned cube orders time first, followed by the other
+    non-depth dimensions; profiles without a valid crossing are masked.
     """
-    Compute the depth of a given isotherm for a 4D Iris cube with time.
-
-    Parameters
-    ----------
-    CT_cube : iris.cube.Cube
-        Conservative Temperature cube with dimensions
-        (time, depth, latitude, longitude).
-    t : float
-        Temperature of the isotherm.
-    time_measure: str
-        'season_number' or 'month_number'
-
-    Returns
-    -------
-    iso_cube : iris.cube.Cube
-        3D cube (time, latitude, longitude) of isotherm depths.
-    """
-
-    # Extract data and mask
-    CT = CT_cube.data  # shape: (time, depth, lat, lon)
-    mask = ma.getmask(CT)
-
-    p_coord = CT_cube.coord("depth")
-    p = p_coord.points  # shape: (depth,)
-
-    # Expand depth array to match CT shape: (time, depth, lat, lon)
-    p = np.broadcast_to(p[np.newaxis, :, np.newaxis, np.newaxis], CT.shape)
-    p = ma.masked_array(p, mask=mask)
-
-    # Create output array for isotherm depth (time, lat, lon)
-    # (time, lat, lon)
-    iso_depth_array = np.full(CT[:, 0, :, :].shape, np.nan)
-
-    # Loop through each time, latitude, and longitude point
-    for t_idx in range(CT.shape[0]):  # Time loop
-        for j in range(CT.shape[2]):  # Latitude loop
-            for i in range(CT.shape[3]):  # Longitude loop
-                # Extract vertical profile at (time, lat, lon)
-                CT_profile = CT[t_idx, :, j, i]
-                p_profile = p[t_idx, :, j, i]
-
-                # Check for missing data
-                if np.all(
-                    CT_profile.mask
-                ):  
-                    continue  # Skip if all values are masked
-                # Find the index where CT crosses the isotherm t
-                idx_mld = CT_profile > t
-                if not np.any(idx_mld):
-                    continue  # Skip if no crossing found
-
-                idx_max = p_profile[idx_mld].argmax()
-
-                # Ensure valid interpolation index
-                if idx_max >= len(p_profile) - 1:
-                    continue  # Skip if no valid interpolation
-
-                # Linear interpolation between depth levels
-                len_inter = (
-                    (CT_profile[idx_max] - t)
-                    / (CT_profile[idx_max] - CT_profile[idx_max + 1])
-                ) * (p_profile[idx_max + 1] - p_profile[idx_max])
-
-                # Compute isotherm depth
-                iso_depth_array[t_idx, j, i] = p_profile[idx_max] + len_inter
-
-        lat_coord = CT_cube.coord("latitude")
-        lon_coord = CT_cube.coord("longitude")
-        is_2d_coords = lat_coord.ndim == 2
-
-        # Then use it when creating the cube:
-        if is_2d_coords:
-            iso_cube = iris.cube.Cube(
-                iso_depth_array,
-                long_name=f"Isotherm Depth ({t} $^\\circ$C)",
-                units=p_coord.units,
-                dim_coords_and_dims=[(CT_cube.coord(time_measure), 0)],
-                aux_coords_and_dims=[(lat_coord, (1, 2)), (lon_coord, (1, 2))],
-            )
-        else:
-            iso_cube = iris.cube.Cube(
-                iso_depth_array,
-                long_name=f"Isotherm Depth ({t} $^\\circ$C)",
-                units=p_coord.units,
-                dim_coords_and_dims=[(CT_cube.coord(time_measure), 0)],
-                aux_coords_and_dims=[(lat_coord, 1), (lon_coord, 2)],
-            )
-
-    return iso_cube
+    return _iso_depth_cube(CT_cube, t, time_measure=time_measure)

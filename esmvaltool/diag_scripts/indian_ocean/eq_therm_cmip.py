@@ -100,7 +100,14 @@ def get_iso_data(cfg, group_md, variable):
 
     # Save output
     output_basename = f"{dataset}_{variable}_t20d"
-    provenance_record = get_provenance_record(output_basename, list(input_filenames))
+    provenance_record = get_provenance_record(
+        f"Equatorial Indian Ocean 20 degC isotherm depth (T20D) for "
+        f"{dataset} ({variable}).",
+        input_filenames,
+        statistics=["clim"],
+        domains=["eq", "reg"],
+        realms=["ocean"],
+    )
     save_data(output_basename, provenance_record, cfg, t20d_cube)
 
     logger.info(f"T20D processed and saved for {dataset}")
@@ -265,7 +272,19 @@ def plot_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
 
         save_title = f'{output_basename}_{season}'
         input_filenames = wind_files | therm_files
-        provenance_record = get_provenance_record(save_title, list(input_filenames))
+        provenance_record = get_provenance_record(
+            f"{title} - {season}. Seasonal longitude profiles of equatorial "
+            "Indian Ocean 1000 hPa zonal wind (top, m s-1) and 20 degC "
+            "isotherm depth (T20D; bottom, m, increasing downwards). Black "
+            "lines show the NCEP wind and EN4 T20D references. Blue lines "
+            "show the multi-model median and shading spans the 25th to "
+            "75th percentiles across models. Coloured lines show the "
+            "highlighted models.",
+            input_filenames,
+            statistics=["clim", "median", "perc"],
+            domains=["eq", "reg"],
+            plot_types=["line"],
+        )
         save_figure(save_title, provenance_record, cfg)
         logger.info(f"Scatter plot saved: {save_title}")
         plt.close(fig)
@@ -360,7 +379,7 @@ def _plot_bias_panel(ax, cfg, plot_dict, season_idx, obs_name, base_color,
 
 def plot_bias_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
     """
-    Plot model-minus-obs bias for thermocline depth (top) and zonal wind
+    Plot model-minus-obs bias for zonal wind (top) and thermocline depth
     (bottom) sharing an x-axis, showing multimodel median bias, IQR,
     and highlighted models for each variable.
     """
@@ -370,9 +389,9 @@ def plot_bias_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
     for n, season in enumerate(seasons):
         logger.info(f"Plotting thermocline and wind bias for {season}")
 
-        fig, (ax_therm, ax_wind) = plt.subplots(
+        fig, (ax_wind, ax_therm) = plt.subplots(
             2, 1, figsize=(12, 9), sharex=True,
-            gridspec_kw={'height_ratios': [1.3, 1]})
+            gridspec_kw={'height_ratios': [1, 1.3]})
 
         wind_lons = _plot_bias_panel(
             ax_wind, cfg, wind_dict, n, obs_name='NCEP',
@@ -389,10 +408,10 @@ def plot_bias_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
             ticks = np.arange(lon_start, lon_end + 5.0, 5.0)
             ticks = ticks[(ticks >= multimodel_lons[0])
                           & (ticks <= multimodel_lons[-1])]
-            ax_wind.set_xlim(multimodel_lons[0], multimodel_lons[-1])
-            ax_wind.set_xticks(ticks)
-            ax_wind.set_xticklabels([f"{int(t)}$^\\circ$E" for t in ticks])
-        ax_wind.set_xlabel("Longitude", fontsize=12)
+            ax_therm.set_xlim(multimodel_lons[0], multimodel_lons[-1])
+            ax_therm.set_xticks(ticks)
+            ax_therm.set_xticklabels([f"{int(t)}$^\\circ$E" for t in ticks])
+        ax_therm.set_xlabel("Longitude", fontsize=12)
 
         handles1, labels1 = ax_therm.get_legend_handles_labels()
         handles2, labels2 = ax_wind.get_legend_handles_labels()
@@ -407,9 +426,8 @@ def plot_bias_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
                 seen.add(l)
         
         if all_handles:
-            fig.legend(all_handles, all_labels,
-                       bbox_to_anchor=(0.98, 1), loc='upper right',
-                       fontsize=10)
+            fig.legend(all_handles, all_labels, bbox_to_anchor=(1.0, 0.95), loc='upper right',
+                   borderaxespad=0.5)
         fig.suptitle(f'{title} - {season}', fontsize=14)
         fig.tight_layout(rect=(0, 0, 0.78, 0.98))
 
@@ -419,7 +437,20 @@ def plot_bias_ts(cfg, thermocline_dict, wind_dict, title, output_basename):
             for info in plot_dict.values():
                 file = info['filename']
                 input_filenames.update(file if isinstance(file, list) else [file])
-        provenance_record = get_provenance_record(save_title, list(input_filenames))
+        provenance_record = get_provenance_record(
+            f"{title} - {season}. Seasonal longitude profiles of equatorial "
+            "Indian Ocean model-minus-reference biases in 1000 hPa zonal "
+            "wind (top, relative to NCEP, m s-1) and 20 degC isotherm depth "
+            "(T20D; bottom, relative to EN4, m). Thick red (wind) and blue "
+            "(T20D) lines show the multi-model median bias; shading spans "
+            "the 25th to 75th percentiles of model biases. Thin coloured "
+            "lines show highlighted models. Zero indicates agreement "
+            "with the reference.",
+            input_filenames,
+            statistics=["clim", "diff", "median", "perc"],
+            domains=["eq", "reg"],
+            plot_types=["line"],
+        )
         save_figure(save_title, provenance_record, cfg)
         logger.info(f"Bias plot saved: {save_title}")
         plt.close(fig)
@@ -439,11 +470,10 @@ def main(cfg):
     logger.info("Thermocline calculated, now plotting.")
     wind_results = prepare_wind_data(eq_winds)
     # Plot results for all datasets
-    plot_ts(cfg, iso_results, wind_results, 'Variation along the equatorial Indian Ocean', 'eq_IO_therm_winds')
-    plot_bias_ts(cfg, iso_results, wind_results, 'Model bias relative to observations', 'eq_IO_therm_winds_bias')
+    plot_ts(cfg, iso_results, wind_results, 'Seasonal equatorial Indian Ocean zonal wind and T20D depth profiles', 'eq_IO_therm_winds')
+    plot_bias_ts(cfg, iso_results, wind_results, 'Seasonal equatorial Indian Ocean zonal wind (1000 hPa) and T20D depth biases', 'eq_IO_therm_winds_bias')
 
 
 if __name__ == '__main__':
     with run_diagnostic() as config:
         main(config)
-

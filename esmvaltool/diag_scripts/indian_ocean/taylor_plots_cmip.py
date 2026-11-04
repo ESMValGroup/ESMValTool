@@ -389,7 +389,11 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
         fig.tight_layout()
 
     provenance_record = get_provenance_record(
-        output_basename, list(input_filenames)
+        f"{title}: Taylor diagram comparing each model with the reference "
+        "(correlation, normalised standard deviation and centred RMSD).",
+        input_filenames,
+        statistics=["corr", "stddev", "rmsd"],
+        plot_types=["taylor"],
     )
     save_figure(output_basename, provenance_record, cfg)
     logger.info("Taylor diagram saved: %s", output_basename)
@@ -483,8 +487,8 @@ def main(cfg):
         plot_taylor(
             cfg,
             plot_dict,
-            rf"Indian Ocean Seasonal {var_key.upper()} "
-            r"10$^\circ$S-10$^\circ$N, 50$^\circ$E-110$^\circ$E",
+            rf"Indian Ocean seasonal {var_key.upper()} spatial skill "
+            r"10°S-10°N, 50°E-110°E",
             f"taylor_io_{var_key}_seas",
         )
 
@@ -492,8 +496,8 @@ def main(cfg):
         plot_taylor(
             cfg,
             plot_dict,
-            rf"Indian Ocean Annual {var_key.upper()} "
-            r"10$^\circ$S-10$^\circ$N, 50$^\circ$E-110$^\circ$E",
+            rf"Indian Ocean annual {var_key.upper()} spatial skill "
+            r"10°S-10°N, 50°E-110°E",
             f"taylor_io_{var_key}_annual",
         )
 

@@ -108,16 +108,17 @@ def _plot_monthly_series(
     if multimodel_profiles:
         profiles = np.asarray(multimodel_profiles, dtype=float)
         multimodel_median = np.nanmedian(profiles, axis=0)
-        multimodel_std = np.nanstd(profiles, axis=0)
+        q1 = np.nanpercentile(profiles, 25, axis=0)
+        q3 = np.nanpercentile(profiles, 75, axis=0)
 
         plt.fill_between(
             common_x,
-            multimodel_median - multimodel_std,
-            multimodel_median + multimodel_std,
+            q1,
+            q3,
             color="tab:blue",
             alpha=0.2,
             linewidth=0,
-            label="Multimodel median ±1 std",
+            label="Multimodel IQR",
         )
 
         plt.plot(
@@ -141,7 +142,11 @@ def _plot_monthly_series(
     plt.tight_layout()
 
     provenance_record = get_provenance_record(
-        output_basename, list(input_filenames)
+        f"{title}: monthly seasonal cycle for each dataset with the "
+        "multi-model median.",
+        input_filenames,
+        statistics=["clim", "median"],
+        plot_types=["seas"],
     )
     save_figure(output_basename, provenance_record, cfg)
     logger.info("Monthly plot saved: %s", output_basename)
@@ -277,35 +282,35 @@ def main(cfg):
     plot_ts(
         cfg,
         ceio_wind_monthly,
-        "Monthly CEIO zonal wind speed",
+        "Monthly climatological 1000-hPa zonal wind in CEIO (70°–90°E, 5°S–5°N)",
         "Zonal wind speed / m $\\mathregular{s^{-1}}$",
         "ceio_winds_monthly",
     )
     plot_ts(
         cfg,
         east_sst_monthly,
-        "Monthly SST in the EEIO",
+        "Monthly climatological SST in the EEIO (90°–110°E, 10°S–0°N)",
         "SST / $^\\circ$C",
         "east_sst_monthly",
     )
     plot_ts(
         cfg,
         west_sst_monthly,
-        "Monthly SST in the WEIO",
+        "Monthly climatological SST in the WEIO (50°–70°E, 10°S–10°N)",
         "SST / $^\\circ$C",
         "west_sst_monthly",
     )
     plot_ts(
         cfg,
         east_pr_monthly,
-        "Monthly precipitation in the EEIO",
+        "Monthly climatological precipitation in the EEIO (90°–110°E, 10°S–0°N)",
         "Precipitation / mm day$^{-1}$",
         "east_pr_monthly",
     )
     plot_ts(
         cfg,
         west_pr_monthly,
-        "Monthly precipitation in the WEIO",
+        "Monthly climatological precipitation in the WEIO (50°–70°E, 10°S–10°N)",
         "Precipitation / mm day$^{-1}$",
         "west_pr_monthly",
     )

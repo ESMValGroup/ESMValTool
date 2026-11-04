@@ -2,6 +2,8 @@ import logging
 import os
 from pathlib import Path
 
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 import iris  # type: ignore
 import matplotlib.pyplot as plt
 import numpy as np
@@ -40,6 +42,19 @@ OBS_ENTRIES = {
     "dmi": ["HadISST"],
 }
 
+# Diagnostic boxes as (lon_min, lon_max, lat_min, lat_max), matching the
+# extract_region settings in recipe_indian_ocean_cmip_evaluation.yml.
+REGION_BOXES = {
+    "WEIO": {"extent": (50, 70, -10, 10), "color": "tab:blue"},
+    "EEIO": {"extent": (90, 110, -10, 0), "color": "tab:red"},
+    "CEIO": {"extent": (70, 90, -5, 5), "color": "tab:green"},
+    "SCTR": {
+        "extent": (50, 70, -10, -5),
+        "color": "tab:purple",
+        "linestyle": "--",
+    },
+}
+
 
 def as_scalar(cube, method="mean"):
     """Return a scalar float from a cube using a selected reduction method."""
@@ -68,13 +83,26 @@ def get_obs_dataset_name(data_dict, candidates):
     return None
 
 
-def save_scalar_bias(cfg, metric_key, dataset, value, ancestors):
-    """Store a scalar bias value as a cube using save_data."""
-    cube = Cube(np.array(value), long_name=f"{metric_key} bias", units="1")
+def save_scalar_bias(
+    cfg,
+    metric_key,
+    dataset,
+    value,
+    ancestors,
+    units="1",
+    caption=None,
+):
+    """Store a scalar bias value as a cube using save_data.
+
+    ``units`` should be the physical units of the compared quantity (for
+    example degC for an SST bias) so the saved bias is self-describing.
+    """
+    cube = Cube(np.array(value), long_name=f"{metric_key} bias", units=units)
     save_name = f"bias_{metric_key}_{dataset}"
     provenance_record = get_provenance_record(
-        save_name,
-        sorted(list(ancestors)),
+        caption or save_name,
+        ancestors,
+        statistics=["diff"],
     )
     save_data(save_name, provenance_record, cfg, cube)
 
@@ -115,22 +143,22 @@ def build_bias_table(cfg, diagnostics):
         for j, metric in enumerate(metric_names):
             matrix[i, j] = model_vals.get(metric, np.nan)
 
-    # Standardize each diagnostic across models (z-score) 
-    # so all columns share a comparable, 
-    # unitless scale for plotting and table export.
-    standardized_matrix = np.full_like(matrix, np.nan, dtype=float)
+    # Scale each diagnostic's bias by its inter-model standard deviation.
+    # This is not a z-score: the ensemble mean is not removed, so zero still
+    # means agreement with the observations and the sign shows the bias
+    # direction. Columns become unitless and comparable.
+    scaled_matrix = np.full_like(matrix, np.nan, dtype=float)
     for j in range(matrix.shape[1]):
         col = matrix[:, j]
         valid = np.isfinite(col)
         if np.count_nonzero(valid) < 2:
-            standardized_matrix[valid, j] = 0.0
+            scaled_matrix[valid, j] = 0.0
             continue
-        col_mean = np.mean(col[valid])
         col_std = np.std(col[valid])
         if col_std == 0:
-            standardized_matrix[valid, j] = 0.0
+            scaled_matrix[valid, j] = 0.0
         else:
-            standardized_matrix[valid, j] = col[valid] / col_std
+            scaled_matrix[valid, j] = col[valid] / col_std
 
     # Save a plain-text table for easy downstream use.
     table_path = Path(cfg["work_dir"]) / "iod_bias_portrait_table.csv"
@@ -138,17 +166,20 @@ def build_bias_table(cfg, diagnostics):
         handle.write("model," + ",".join(metric_names) + "\n")
         for i, model in enumerate(model_names):
             values = [
-                f"{standardized_matrix[i, j]:.6g}"
-                if np.isfinite(standardized_matrix[i, j])
+                f"{scaled_matrix[i, j]:.6g}"
+                if np.isfinite(scaled_matrix[i, j])
                 else "nan"
-                for j in range(standardized_matrix.shape[1])
+                for j in range(scaled_matrix.shape[1])
             ]
             handle.write(model + "," + ",".join(values) + "\n")
 
-    # Save standardized bias matrix as a cube.
+    # Save scaled bias matrix as a cube.
     bias_cube = Cube(
-        standardized_matrix,
-        long_name="IOD standardized model-by-diagnostic bias matrix",
+        scaled_matrix,
+        long_name=(
+            "IOD model-by-diagnostic bias scaled by inter-model "
+            "standard deviation"
+        ),
         units="1",
         dim_coords_and_dims=[
             (
@@ -164,10 +195,7 @@ def build_bias_table(cfg, diagnostics):
             ),
         ],
     )
-    print(
-        f"Saving bias cube with shape {bias_cube.shape} "
-        f"and data:\n{bias_cube.data}",
-    )  # Debug statement
+
     bias_cube.add_aux_coord(
         AuxCoord(np.array(model_names), long_name="model_name"),
         0,
@@ -178,14 +206,17 @@ def build_bias_table(cfg, diagnostics):
     )
     save_name = "iod_bias_portrait_matrix"
     provenance_record = get_provenance_record(
-        save_name,
-        sorted(list(ancestors)),
+        "SON Indian Ocean model-by-diagnostic biases relative to reference "
+        "datasets, each scaled by the inter-model standard deviation of that "
+        "diagnostic's bias.",
+        ancestors,
+        statistics=["diff", "stddev"],
     )
     save_data(save_name, provenance_record, cfg, bias_cube)
 
     plot_bias_heatmap(
         cfg,
-        standardized_matrix,
+        scaled_matrix,
         model_names,
         metric_names,
         ancestors,
@@ -196,7 +227,10 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
     """Plot a model-by-diagnostic bias heatmap with fixed model ordering."""
     ordered_matrix = matrix.copy()
     ordered_models = list(model_names)
-    model_mean_z = np.nanmean(np.abs(ordered_matrix), axis=1)[:, np.newaxis]
+    model_mean_abs_scaled = np.nanmean(np.abs(ordered_matrix), axis=1)[
+        :,
+        np.newaxis,
+    ]
 
     fig_width = max(10, len(metric_names) * 1.2)
     fig_height = max(8, len(ordered_models) * 0.45)
@@ -226,32 +260,39 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
                             ha="right", fontsize=10)
     ax_main.set_yticks(np.arange(len(ordered_models)))
     ax_main.set_yticklabels(ordered_models, fontsize=9)
-    ax_main.set_title("Model-by-diagnostic bias for SON", fontsize=14)
+    ax_main.set_title("SON Indian Ocean model biases relative to reference datasets", fontsize=14)
     ax_main.set_xlabel("Diagnostics")
     ax_main.set_ylabel("Models")
 
     # Spacer axis creates a visible gap between 
-    # the main table and mean-z column.
+    # the main table and mean |scaled bias| column.
     ax_gap.axis("off")
 
-    finite_mean_abs = model_mean_z[np.isfinite(model_mean_z)]
+    finite_mean_abs = model_mean_abs_scaled[
+        np.isfinite(model_mean_abs_scaled)
+    ]
     vmax_mean_abs = np.nanmax(finite_mean_abs) if finite_mean_abs.size else 1.0
     vmax_mean_abs = 1.0 if vmax_mean_abs == 0 else vmax_mean_abs
 
     ax_mean.imshow(
-        model_mean_z,
+        model_mean_abs_scaled,
         aspect="auto",
         cmap="OrRd",
         vmin=0.0,
         vmax=vmax_mean_abs,
     )
     ax_mean.set_xticks([0])
-    ax_mean.set_xticklabels(["Mean z"], rotation=45, ha="right", fontsize=10)
+    ax_mean.set_xticklabels(
+        ["Mean |scaled bias|"],
+        rotation=45,
+        ha="right",
+        fontsize=10,
+    )
     ax_mean.set_yticks(np.arange(len(ordered_models)))
     ax_mean.set_yticklabels([])
     ax_mean.tick_params(axis="y", length=0)
 
-    for row_idx, value in enumerate(model_mean_z[:, 0]):
+    for row_idx, value in enumerate(model_mean_abs_scaled[:, 0]):
         if np.isfinite(value):
             ax_mean.text(
                 0,
@@ -264,13 +305,17 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
             )
 
     cbar_main = fig.colorbar(img_main, ax=ax_main, fraction=0.025, pad=0.02)
-    cbar_main.set_label("Standardised bias (z-score)")
+    cbar_main.set_label("Bias / inter-model standard deviation")
 
     fig.tight_layout()
     save_name = "iod_bias_portrait_heatmap"
     provenance_record = get_provenance_record(
-        save_name,
-        sorted(list(ancestors)),
+        "Portrait diagram of SON Indian Ocean model biases relative to "
+        "reference datasets, scaled by the inter-model standard deviation, "
+        "with each model's mean absolute scaled bias.",
+        ancestors,
+        statistics=["diff", "stddev"],
+        plot_types=["portrait"],
     )
     save_figure(save_name, provenance_record, cfg, bbox_inches="tight")
     plt.close(fig)
@@ -312,15 +357,18 @@ def get_iso_data(cfg, group_md, variable):
         ["latitude", "longitude"],
         iris.analysis.MEAN,
     )
-    print(
-        f"Processed T20D for dataset: {dataset}, mean value: {t20d_mean.data}",
-    )  # Debug statement
+
     iso_results[dataset] = {"cube": t20d_mean, "filename": file}
 
     # Save output
     save_prefix = get_prefix(file)
     output_basename = f"{save_prefix}_{dataset}_{variable}_t20d"
-    provenance_record = get_provenance_record(output_basename, [file])
+    provenance_record = get_provenance_record(
+        f"20 degC isotherm depth (T20D) for {dataset} ({variable}).",
+        file,
+        statistics=["mean"],
+        realms=["ocean"],
+    )
     save_data(
         output_basename,
         provenance_record,
@@ -332,126 +380,273 @@ def get_iso_data(cfg, group_md, variable):
     return iso_results
 
 
-def scat_mean_vs_std(cfg, xy_dict, x_label, y_label, title, output_basename):
+def _format_scatter_figure(fig, x_label, y_label, title, correlation=None):
+    """Apply a shared fixed layout so all scatter figures match in size."""
+    ax = fig.gca()
+    ax.set_xlabel(x_label, fontsize=18)
+    ax.set_ylabel(y_label, fontsize=18)
+    ax.tick_params(axis="both", labelsize=16)
+    ax.set_title(title, fontsize=18)
+    ax.legend(bbox_to_anchor=(1.05, 0.93), loc="upper left", fontsize=10)
+    ax.grid(True)
+    if correlation is not None:
+        plt.text(
+            1.22,
+            0.99,
+            f"r = {correlation:.3f}",
+            transform=ax.transAxes,
+            fontsize=14,
+            verticalalignment="top",
+            horizontalalignment="right",
+            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
+        )
+    # Fixed margins (no tight bbox) keep every saved image the same size;
+    # the right margin leaves room for the legend and correlation box.
+    fig.subplots_adjust(left=0.1, right=0.72, bottom=0.13, top=0.9)
+
+
+def scat_mean_vs_std(
+    cfg,
+    xy_dict,
+    x_label,
+    y_label,
+    title,
+    output_basename,
+    obs_candidates=tuple(OBS_ENTRIES["sst"]),
+):
     """
     Create mean vs standard deviation for multiple datasets.
+
+    Each time series is reduced to its time mean (x) and standard deviation
+    (y), then plotted with :func:`scat_plot` so model matching, validation,
+    observation selection, legend labels and correlation match the other
+    scatter plots.
     """
     logger.info("Creating mean vs std scatter plot...")
-    # Define plot
-    fig = plt.figure(figsize=(10, 6))
-    colors = plt.cm.tab20(
-        np.linspace(0, 1, len(xy_dict)),
-    )  # Generate distinct colors
-    input_filenames = set()
+    mean_dict = {}
+    std_dict = {}
+    for dataset, info in xy_dict.items():
+        cube = info["cube"]
+        mean_dict[dataset] = {
+            "cube": cube.collapsed("time", iris.analysis.MEAN),
+            "filename": info["filename"],
+        }
+        std_dict[dataset] = {
+            "cube": cube.collapsed("time", iris.analysis.STD_DEV),
+            "filename": info["filename"],
+        }
 
-    # Lists to collect all mean and std values for correlation
-    all_means = []
-    all_stds = []
-
-    for i, (dataset, xy_info) in enumerate(xy_dict.items()):
-        file = xy_info["filename"]
-        input_filenames.update(file if isinstance(file, list) else [file])
-        cube = xy_info["cube"]
-
-        mean_val = cube.collapsed("time", iris.analysis.MEAN).data
-        std_val = cube.collapsed("time", iris.analysis.STD_DEV).data
-
-        marker = (
-            "o" if dataset not in cfg.get("highlight_datasets", []) else "*"
-        )
-        color = "k" if "HadISST" in dataset else colors[i]
-        label = "Obs" if "HadISST" in dataset else dataset
-        plt.scatter(
-            mean_val,
-            std_val,
-            color=color,
-            label=label,
-            alpha=0.7,
-            s=80,
-            marker=marker,
-        )
-
-        # Append to lists for correlation calculation
-        all_means.append(mean_val)
-        all_stds.append(std_val)
-
-    # Calculate and log correlation
-    if all_means and all_stds:
-        correlation = np.corrcoef(all_means, all_stds)[0, 1]
-        logger.info(f"Correlation between mean and std: {correlation:.2f}")
-
-    # Set plot labels and limits
-    plt.xlabel(x_label, fontsize=18)
-    plt.ylabel(y_label, fontsize=18)
-    plt.xticks(fontsize=16)
-    plt.yticks(fontsize=16)
-    plt.title(title, fontsize=18)
-    plt.legend(bbox_to_anchor=(1.05, 1), loc="upper left", fontsize=10)
-    plt.grid(True)
-    # Add correlation text in top right corner
-    plt.text(
-        0.96,
-        1.07,
-        f"r = {correlation:.3f}",
-        transform=plt.gca().transAxes,
-        fontsize=14,
-        verticalalignment="top",
-        horizontalalignment="right",
-        bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
-    )
-
-    fig.tight_layout()
-
-    # Save figure
-    provenance_record = get_provenance_record(
+    scat_plot(
+        cfg,
+        mean_dict,
+        std_dict,
+        x_label,
+        y_label,
+        title,
         output_basename,
-        list(input_filenames),
+        x_obs_candidates=obs_candidates,
+        y_obs_candidates=obs_candidates,
+        statistics=("mean", "stddev", "corr"),
     )
-    save_figure(output_basename, provenance_record, cfg, bbox_inches="tight")
-    logger.info(f"Plot saved: {output_basename}")
 
 
-def find_matching_y_data(dataset, x_prefix, y_dict, colors, i):
-    """Match x data with corresponding y data, handling OBS specially."""
-    OBS_PREFIX = "OBS"
-    OBS_COLOUR = "k"
-    OBS_LABEL = "OBS"
-    print(
-        f"Finding match for dataset: {dataset} with prefix: {x_prefix}",
-    )  # Debug statement
-
-    if x_prefix.startswith(OBS_PREFIX):
-        for _y_dataset, y_candidate in y_dict.items():
-            y_file = y_candidate["filename"]
-            y_file_base = (
-                os.path.basename(y_file)
-                if isinstance(y_file, str)
-                else os.path.basename(y_file[0])
-            )
-            if y_file_base.startswith(x_prefix):
-                print(
-                    f"Found matching OBS entry of {y_candidate}",
-                )  # Debug statement
-                return y_candidate, OBS_LABEL, OBS_COLOUR
-        # No matching OBS entry found
-        logger.warning(
-            f"No matching OBS entry found in y_dict for {dataset}.",
-        )
-        return None, OBS_LABEL, OBS_COLOUR
-
+def find_matching_y_data(dataset, y_dict, colors, i):
+    """Find y data for the exact dataset key, returning None if unmatched."""
     if dataset in y_dict:
-        print(
-            f"Found matching dataset in {y_dict[dataset]}",
-        )  # Debug statement
         return y_dict[dataset], dataset, colors[i]
 
     logger.warning(f"{dataset} not found in y_dict. Skipping...")
     return None, None, None
 
 
-def scat_plot(cfg, x_dict, y_dict, x_label, y_label, title, output_basename):
+def _finite_scatter_value(info, dataset, axis_label):
+    """Return one finite scalar for a scatter coordinate, or None."""
+    data = np.ma.asarray(info["cube"].data)
+    if data.size != 1:
+        logger.warning(
+            "Skipping %s: %s data has %d values, expected one.",
+            dataset,
+            axis_label,
+            data.size,
+        )
+        return None
+
+    value = data.reshape(-1)[0]
+    if np.ma.is_masked(value):
+        logger.warning(
+            "Skipping %s: %s value is masked.",
+            dataset,
+            axis_label,
+        )
+        return None
+
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        logger.warning(
+            "Skipping %s: %s value is not numeric.",
+            dataset,
+            axis_label,
+        )
+        return None
+
+    if not np.isfinite(value):
+        logger.warning(
+            "Skipping %s: %s value is not finite.",
+            dataset,
+            axis_label,
+        )
+        return None
+    return value
+
+
+def _get_scatter_observation(x_dict, y_dict, x_candidates, y_candidates):
+    """Return an explicit x/y observation pair when both references exist."""
+    x_reference = _get_valid_scatter_reference(
+        x_dict,
+        x_candidates,
+        "x",
+    )
+    y_reference = _get_valid_scatter_reference(
+        y_dict,
+        y_candidates,
+        "y",
+    )
+    if x_reference is None or y_reference is None:
+        logger.info(
+            "No complete scatter observation pair found (x=%s, y=%s).",
+            x_reference[0] if x_reference else None,
+            y_reference[0] if y_reference else None,
+        )
+        return None
+
+    return (*x_reference, *y_reference)
+
+
+def _get_valid_scatter_reference(data_dict, candidates, axis_label):
+    """Select the first available candidate with one finite scalar value."""
+    for dataset in candidates:
+        if dataset not in data_dict:
+            continue
+        value = _finite_scatter_value(data_dict[dataset], dataset, axis_label)
+        if value is not None:
+            return dataset, value
+    return None
+
+
+def _collect_scatter_model_pairs(
+    x_dict,
+    y_dict,
+    colors,
+    observation_names,
+):
+    """Build validated pairs for datasets that match by exact name."""
+    model_pairs = []
+    for i, (dataset, x_info) in enumerate(x_dict.items()):
+        if dataset in observation_names:
+            continue
+        y_info, label, color = find_matching_y_data(dataset, y_dict, colors, i)
+        if y_info is None:
+            continue
+
+        x_value = _finite_scatter_value(x_info, dataset, "x")
+        y_value = _finite_scatter_value(y_info, dataset, "y")
+        if x_value is None or y_value is None:
+            continue
+        model_pairs.append(
+            (dataset, x_value, y_value, x_info, y_info, label, color),
+        )
+    return model_pairs
+
+
+def _plot_scatter_model_pairs(pairs, highlighted_datasets):
+    """Plot valid model pairs and return their input files."""
+    input_filenames = set()
+    for dataset, x_value, y_value, x_info, y_info, label, color in pairs:
+        for info in (x_info, y_info):
+            filenames = info["filename"]
+            input_filenames.update(
+                filenames if isinstance(filenames, list) else [filenames],
+            )
+        marker = "o" if dataset not in highlighted_datasets else "X"
+        plt.scatter(
+            x_value,
+            y_value,
+            color=color,
+            label=label,
+            alpha=0.7,
+            s=80,
+            marker=marker,
+        )
+    return input_filenames
+
+
+def _plot_scatter_observation(x_dict, y_dict, candidates):
+    """Plot one explicit reference pair and return its input files."""
+    observation = _get_scatter_observation(x_dict, y_dict, *candidates)
+    if observation is None:
+        return set()
+
+    x_dataset, x_value, y_dataset, y_value = observation
+    plt.scatter(
+        x_value,
+        y_value,
+        color="k",
+        label=f"Reference ({x_dataset} / {y_dataset})",
+        alpha=0.8,
+        s=90,
+        marker="D",
+    )
+    return {
+        filename
+        for info in (x_dict[x_dataset], y_dict[y_dataset])
+        for filename in (
+            info["filename"]
+            if isinstance(info["filename"], list)
+            else [info["filename"]]
+        )
+    }
+
+
+def _get_model_correlation(model_pairs, output_basename):
+    """Return correlation when at least two valid, varying model pairs exist."""
+    if len(model_pairs) < 2:
+        logger.info(
+            "Correlation omitted for %s: fewer than two valid model pairs.",
+            output_basename,
+        )
+        return None
+
+    all_x = np.asarray([pair[1] for pair in model_pairs], dtype=float)
+    all_y = np.asarray([pair[2] for pair in model_pairs], dtype=float)
+    if np.ptp(all_x) == 0 or np.ptp(all_y) == 0:
+        logger.info(
+            "Correlation omitted for %s because a model variable is "
+            "constant.",
+            output_basename,
+        )
+        return None
+    return np.corrcoef(all_x, all_y)[0, 1]
+
+
+def scat_plot(
+    cfg,
+    x_dict,
+    y_dict,
+    x_label,
+    y_label,
+    title,
+    output_basename,
+    x_obs_candidates=(),
+    y_obs_candidates=(),
+    statistics=("mean", "corr"),
+):
     """
-    Create a scatter plot for multiple datasets.
+    Create a scatter plot with exact model matches and explicit observations.
+
+    Observation candidates are selected independently for the x and y
+    variables, allowing (for example) NCEP wind to pair with HadISST SST.
+    ``statistics`` sets the provenance statistics tags for the figure.
     """
     logger.info("Creating general scatter plot...")
     # Define plot
@@ -460,85 +655,48 @@ def scat_plot(cfg, x_dict, y_dict, x_label, y_label, title, output_basename):
         np.linspace(0, 1, len(x_dict)),
     )  # Generate distinct colors
 
-    input_filenames = set()
-
-    # Lists to collect all mean and std values for correlation
-    all_x = []
-    all_y = []
-
-    for i, (dataset, x_info) in enumerate(x_dict.items()):
-        logger.info(f"Plotting {dataset}")
-        x_cube = x_info["cube"]
-        x_file = x_info["filename"]
-
-        input_filenames.update(
-            x_file if isinstance(x_file, list) else [x_file],
-        )
-
-        x_prefix = get_prefix(x_file)
-        y_info, label, color = find_matching_y_data(
-            dataset,
-            x_prefix,
+    observation_names = {
+        candidate
+        for candidates in OBS_ENTRIES.values()
+        for candidate in candidates
+    }
+    observation_names.update(x_obs_candidates)
+    observation_names.update(y_obs_candidates)
+    model_pairs = _collect_scatter_model_pairs(
+        x_dict,
+        y_dict,
+        colors,
+        observation_names,
+    )
+    input_filenames = _plot_scatter_model_pairs(
+        model_pairs,
+        cfg.get("highlight_datasets", []),
+    )
+    input_filenames.update(
+        _plot_scatter_observation(
+            x_dict,
             y_dict,
-            colors,
-            i,
-        )
-        marker = (
-            "o" if dataset not in cfg.get("highlight_datasets", []) else "*"
-        )
-        if y_info:
-            y_cube = y_info["cube"]
-            y_file = y_info["filename"]
-            plt.scatter(
-                x_cube.data,
-                y_cube.data,
-                color=color,
-                label=label,
-                alpha=0.7,
-                s=80,
-                marker=marker,
-            )
-
-            input_filenames.update(
-                y_file if isinstance(y_file, list) else [y_file],
-            )
-
-        # Store values for correlation calculation
-        all_x.append(x_cube.data)
-        all_y.append(y_cube.data)
-
-    # Set plot labels and limits
-    plt.xlabel(x_label, fontsize=18)
-    plt.ylabel(y_label, fontsize=18)
-    plt.xticks(fontsize=16)
-    plt.yticks(fontsize=16)
-    plt.title(title, fontsize=18)
-    plt.legend(bbox_to_anchor=(1.05, 1), loc="upper left", fontsize=10)
-    plt.grid(True)
-    fig.tight_layout()
+            (x_obs_candidates, y_obs_candidates),
+        ),
+    )
 
     # Calculate and log correlation
-    if all_x and all_y:
-        correlation = np.corrcoef(all_x, all_y)[0, 1]
+    correlation = _get_model_correlation(model_pairs, output_basename)
+    if correlation is not None:
         logger.info(f"Correlation between x and y: {correlation:.2f}")
-        # Add correlation text in top right corner
-        plt.text(
-            0.96,
-            1.07,
-            f"r = {correlation:.3f}",
-            transform=plt.gca().transAxes,
-            fontsize=14,
-            verticalalignment="top",
-            horizontalalignment="right",
-            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
-        )
+
+    _format_scatter_figure(fig, x_label, y_label, title, correlation)
 
     # Save figure
     provenance_record = get_provenance_record(
-        output_basename,
-        list(input_filenames),
+        f"Scatter plot: {title}. Each point is one model; the black "
+        "diamond is the observational reference. r is the inter-model "
+        "correlation.",
+        input_filenames,
+        statistics=statistics,
+        plot_types=["scatter"],
     )
-    save_figure(output_basename, provenance_record, cfg, bbox_inches="tight")
+    save_figure(output_basename, provenance_record, cfg)
     logger.info(f"Scatter plot saved: {output_basename}")
     plt.close()
 
@@ -635,61 +793,64 @@ def _load_grouped_data(cfg, grouped_data):
 
 
 def _compute_obs_values(data):
-    """Identify obs dataset names and compute scalar diagnostic values."""
+    """Identify obs datasets and compute scalar reference values.
+
+    Returns
+    -------
+    obs_values : dict
+        Metric name -> scalar reference value.
+    obs_refs : dict
+        Metric name -> {"dataset", "files", "units"} for the reference used,
+        so each bias can be traced to both compared inputs.
+    excluded : set
+        Dataset names used as references (not treated as models).
+    """
     obs_sst = get_obs_dataset_name(data["east_sst_son"], OBS_ENTRIES["sst"])
     obs_wind = get_obs_dataset_name(data["ceio_winds"], OBS_ENTRIES["wind"])
     obs_ocean = get_obs_dataset_name(data["therm_tilt"], OBS_ENTRIES["ocean"])
     obs_dmi = get_obs_dataset_name(data["dmi"], OBS_ENTRIES["dmi"])
 
+    metric_specs = {
+        metric_name: (data_key, method)
+        for metric_name, data_key, method, _ in _MODEL_METRIC_SPECS
+    }
     obs_values = {}
+    obs_refs = {}
+
+    def _add_reference(metric_name, obs_name):
+        data_key, method = metric_specs[metric_name]
+        info = data[data_key][obs_name]
+        obs_values[metric_name] = as_scalar(info["cube"], method)
+        obs_refs[metric_name] = {
+            "dataset": obs_name,
+            "files": to_set(info["filename"]),
+            "units": info["cube"].units,
+        }
+
     if (
         obs_sst
         and obs_sst in data["east_sst_son"]
         and obs_sst in data["west_sst_son"]
         and obs_sst in data["sst_grad"]
     ):
-        obs_values["EEIO mean SST bias"] = as_scalar(
-            data["east_sst_son"][obs_sst]["cube"],
-            "mean",
-        )
-        obs_values["WEIO mean SST bias"] = as_scalar(
-            data["west_sst_son"][obs_sst]["cube"],
-            "mean",
-        )
-        obs_values["WEIO-EEIO SST gradient bias"] = as_scalar(
-            data["sst_grad"][obs_sst]["cube"],
-            "mean",
-        )
+        _add_reference("EEIO mean SST bias", obs_sst)
+        _add_reference("WEIO mean SST bias", obs_sst)
+        _add_reference("WEIO-EEIO SST gradient bias", obs_sst)
     if obs_wind and obs_wind in data["ceio_winds"]:
-        obs_values["CEIO zonal wind bias"] = as_scalar(
-            data["ceio_winds"][obs_wind]["cube"],
-            "mean",
-        )
+        _add_reference("CEIO zonal wind bias", obs_wind)
     if (
         obs_ocean
         and obs_ocean in data["therm_tilt"]
         and obs_ocean in data["sctr_t20d"]
     ):
-        obs_values["equatorial D20 tilt bias"] = as_scalar(
-            data["therm_tilt"][obs_ocean]["cube"],
-            "mean",
-        )
-        obs_values["SCTR D20 bias"] = as_scalar(
-            data["sctr_t20d"][obs_ocean]["cube"],
-            "mean",
-        )
+        _add_reference("equatorial D20 tilt bias", obs_ocean)
+        _add_reference("SCTR D20 bias", obs_ocean)
     if obs_dmi and obs_dmi in data["dmi"] and obs_dmi in data["skew_dmi"]:
-        obs_values["DMI standard deviation bias"] = as_scalar(
-            data["dmi"][obs_dmi]["cube"],
-            "std",
-        )
-        obs_values["DMI skewness bias"] = as_scalar(
-            data["skew_dmi"][obs_dmi]["cube"],
-            "raw",
-        )
+        _add_reference("DMI standard deviation bias", obs_dmi)
+        _add_reference("DMI skewness bias", obs_dmi)
 
     excluded = {obs_sst, obs_wind, obs_ocean, obs_dmi}
-    return obs_values, excluded
+    return obs_values, obs_refs, excluded
 
 
 # Each entry maps a metric name to the data key holding it, the scalar
@@ -721,26 +882,58 @@ _MODEL_METRIC_SPECS = (
 )
 
 
-def _compute_model_metrics(cfg, model, data, obs_values):
-    """Compute bias metrics for a single model relative to observations."""
+def _compute_model_metrics(cfg, model, data, obs_values, obs_refs):
+    """Compute bias metrics for a single model relative to observations.
+
+    Each saved bias lists only its own model and reference files as
+    ancestors. The returned ancestor set (all files used for this model,
+    including references) is used for the combined matrix and heatmap.
+    """
     model_metrics = {}
     model_ancestors = set()
 
     for metric_name, data_key, method, save_key in _MODEL_METRIC_SPECS:
         source_dict = data[data_key]
-        if model in source_dict and metric_name in obs_values:
-            val = (
-                as_scalar(source_dict[model]["cube"], method)
-                - obs_values[metric_name]
+        if model not in source_dict or metric_name not in obs_values:
+            continue
+
+        model_cube = source_dict[model]["cube"]
+        reference = obs_refs[metric_name]
+        if model_cube.units != reference["units"]:
+            logger.warning(
+                "Skipping %s for %s: model units (%s) differ from %s "
+                "reference units (%s).",
+                metric_name,
+                model,
+                model_cube.units,
+                reference["dataset"],
+                reference["units"],
             )
-            model_metrics[metric_name] = val
-            model_ancestors.update(to_set(source_dict[model]["filename"]))
-            save_scalar_bias(cfg, save_key, model, val, model_ancestors)
+            continue
+
+        val = as_scalar(model_cube, method) - obs_values[metric_name]
+        model_metrics[metric_name] = val
+        metric_files = (
+            to_set(source_dict[model]["filename"]) | reference["files"]
+        )
+        model_ancestors |= metric_files
+        save_scalar_bias(
+            cfg,
+            save_key,
+            model,
+            val,
+            metric_files,
+            units=str(model_cube.units),
+            caption=(
+                f"SON {metric_name} for {model} relative to "
+                f"{reference['dataset']} (model minus reference)."
+            ),
+        )
 
     return model_metrics, model_ancestors
 
 
-def _compute_diagnostics_bias(cfg, data, obs_values, excluded):
+def _compute_diagnostics_bias(cfg, data, obs_values, obs_refs, excluded):
     """Compute bias diagnostics for every candidate model."""
     diagnostics_bias = {}
     candidate_models = sorted(
@@ -763,6 +956,7 @@ def _compute_diagnostics_bias(cfg, data, obs_values, excluded):
             model,
             data,
             obs_values,
+            obs_refs,
         )
 
         if model_metrics:
@@ -774,16 +968,17 @@ def _compute_diagnostics_bias(cfg, data, obs_values, excluded):
 
 def _generate_scatter_plots(cfg, data):
     """Generate all scatter and mean-vs-std diagnostic plots."""
-    print("therm_tilt")
-    print(data["therm_tilt"])
+
     scat_plot(
         cfg,
         data["sst_grad"],
         data["therm_tilt"],
         "SST gradient / $^\\circ$C",
         "Thermocline tilt / m",
-        "SON",
+        "SON WEIO–EEIO SST gradient versus west–east T20D-depth tilt",
         "sst_vs_tilt",
+        x_obs_candidates=OBS_ENTRIES["sst"],
+        y_obs_candidates=OBS_ENTRIES["ocean"],
     )
     scat_plot(
         cfg,
@@ -791,8 +986,10 @@ def _generate_scatter_plots(cfg, data):
         data["ceio_winds"],
         "SST gradient / $^\\circ$C",
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "SON",
+        "SON WEIO–EEIO SST gradient versus CEIO 1000-hPa zonal wind",
         "sst_vs_winds",
+        x_obs_candidates=OBS_ENTRIES["sst"],
+        y_obs_candidates=OBS_ENTRIES["wind"],
     )
     scat_plot(
         cfg,
@@ -800,8 +997,10 @@ def _generate_scatter_plots(cfg, data):
         data["therm_tilt"],
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
         "Thermocline tilt / m",
-        "SON",
+        "SON CEIO 1000-hPa zonal wind versus west–east T20°C-depth tilt",
         "winds_vs_tilt",
+        x_obs_candidates=OBS_ENTRIES["wind"],
+        y_obs_candidates=OBS_ENTRIES["ocean"],
     )
     scat_plot(
         cfg,
@@ -809,8 +1008,10 @@ def _generate_scatter_plots(cfg, data):
         data["skew_dmi"],
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
         "Skewness of DMI",
-        "SON",
+        "SON CEIO 1000-hPa zonal wind versus skewness of DMI",
         "winds_vs_skew",
+        x_obs_candidates=OBS_ENTRIES["wind"],
+        y_obs_candidates=OBS_ENTRIES["dmi"],
     )
     scat_plot(
         cfg,
@@ -818,8 +1019,10 @@ def _generate_scatter_plots(cfg, data):
         data["sctr_t20d"],
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
         "SCTR 20$^\\circ$C isotherm depth / m",
-        "SON",
+        "SON CEIO 1000-hPa zonal wind versus SCTR 20°C isotherm depth",
         "winds_vs_sctr",
+        x_obs_candidates=OBS_ENTRIES["wind"],
+        y_obs_candidates=OBS_ENTRIES["ocean"],
     )
     scat_plot(
         cfg,
@@ -827,8 +1030,10 @@ def _generate_scatter_plots(cfg, data):
         data["west_sst_son"],
         "EEIO SST / $^\\circ$C",
         "WEIO SST / $^\\circ$C",
-        "SON",
+        "SON EEIO SST versus WEIO SST",
         "east_sst_vs_west_sst",
+        x_obs_candidates=OBS_ENTRIES["sst"],
+        y_obs_candidates=OBS_ENTRIES["sst"],
     )
     scat_plot(
         cfg,
@@ -836,8 +1041,10 @@ def _generate_scatter_plots(cfg, data):
         data["east_sst_son"],
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
         "EEIO SST / $^\\circ$C",
-        "SON",
+        "SON CEIO 1000-hPa zonal wind versus EEIO SST",
         "winds_vs_east_sst",
+        x_obs_candidates=OBS_ENTRIES["wind"],
+        y_obs_candidates=OBS_ENTRIES["sst"],
     )
     scat_plot(
         cfg,
@@ -845,25 +1052,104 @@ def _generate_scatter_plots(cfg, data):
         data["west_sst_son"],
         "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
         "WEIO SST / $^\\circ$C",
-        "SON",
+        "SON CEIO 1000-hPa zonal wind versus WEIO SST",
         "winds_vs_west_sst",
+        x_obs_candidates=OBS_ENTRIES["wind"],
+        y_obs_candidates=OBS_ENTRIES["sst"],
     )
     scat_mean_vs_std(
         cfg,
         data["east_sst_son_ts"],
         "SST mean in EEIO / $^\\circ$C",
         "STD of EEIO SST / $^\\circ$C",
-        "SON",
+        "Interannual SON EEIO SST mean versus standard deviation",
         "east_sst_mean_vs_std",
+        obs_candidates=OBS_ENTRIES["sst"],
     )
     scat_mean_vs_std(
         cfg,
         data["west_sst_son_ts"],
         "SST mean in WEIO / $^\\circ$C",
         "STD of WEIO SST / $^\\circ$C",
-        "SON",
+        "Interannual SON WEIO SST mean versus standard deviation",
         "west_sst_mean_vs_std",
+        obs_candidates=OBS_ENTRIES["sst"],
     )
+
+
+def plot_region_boxes_map(
+    cfg,
+    output_basename="indian_ocean_region_boxes",
+    regions=None,
+    map_extent=(30, 130, -30, 30),
+):
+    """
+    Plot a map of the Indian Ocean showing the labelled diagnostic boxes.
+
+    ``regions`` maps a label to a dict with an ``extent`` of
+    ``(lon_min, lon_max, lat_min, lat_max)`` and optional ``color`` and
+    ``linestyle``. It defaults to :data:`REGION_BOXES`.
+    """
+    regions = REGION_BOXES if regions is None else regions
+    logger.info("Creating region boxes map...")
+
+    projection = ccrs.PlateCarree()
+    fig, ax = plt.subplots(
+        figsize=(10, 6),
+        subplot_kw={"projection": projection},
+    )
+    ax.set_extent(map_extent, crs=projection)
+    ax.add_feature(cfeature.LAND, facecolor="lightgrey")
+    ax.coastlines(linewidth=0.6)
+    gridlines = ax.gridlines(
+        draw_labels=True,
+        linewidth=0.4,
+        color="grey",
+        alpha=0.5,
+        linestyle=":",
+    )
+    gridlines.top_labels = False
+    gridlines.right_labels = False
+
+    for label, spec in regions.items():
+        lon_min, lon_max, lat_min, lat_max = spec["extent"]
+        color = spec.get("color", "k")
+        ax.add_patch(
+            plt.Rectangle(
+                (lon_min, lat_min),
+                lon_max - lon_min,
+                lat_max - lat_min,
+                fill=False,
+                edgecolor=color,
+                linewidth=2,
+                linestyle=spec.get("linestyle", "-"),
+                transform=projection,
+                zorder=3,
+            ),
+        )
+        ax.text(
+            (lon_min + lon_max) / 2,
+            (lat_min + lat_max) / 2,
+            label,
+            color=color,
+            fontsize=12,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            transform=projection,
+            zorder=4,
+            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
+        )
+
+    ax.set_title("Indian Ocean diagnostic regions", fontsize=16)
+
+    provenance_record = get_provenance_record(
+        "Map of the Indian Ocean diagnostic regions (WEIO, EEIO, CEIO, "
+        "SCTR).",
+        [],
+    )
+    save_figure(output_basename, provenance_record, cfg, figure=fig)
+    logger.info(f"Region boxes map saved: {output_basename}")
 
 
 def main(cfg):
@@ -877,17 +1163,20 @@ def main(cfg):
     data = _load_grouped_data(cfg, grouped_data)
 
     # Build scalar diagnostics and biases (model - observation).
-    obs_values, excluded = _compute_obs_values(data)
+    obs_values, obs_refs, excluded = _compute_obs_values(data)
     diagnostics_bias = _compute_diagnostics_bias(
         cfg,
         data,
         obs_values,
+        obs_refs,
         excluded,
     )
 
     build_bias_table(cfg, diagnostics_bias)
 
     _generate_scatter_plots(cfg, data)
+
+    plot_region_boxes_map(cfg)
 
 
 if __name__ == "__main__":

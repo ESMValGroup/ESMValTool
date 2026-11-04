@@ -41,6 +41,11 @@ def _replace_fill_values(cube, fill_value=1e20):
     return cube
 
 
+def _get_colorbar_label(cube):
+    """Return the cube variable name and units for a colorbar label."""
+    return f"{cube.name()} ({cube.units})"
+
+
 def _collapse_latitude(cube, lat_band=None):
     """Collapse latitude by mean while ignoring masked/invalid values.
 
@@ -130,6 +135,7 @@ def _build_lontime_panel_spec(
 def _build_monthly_map_spec(
     cmap,
     title,
+    colorbar_label,
     output_basename,
     input_filenames,
     vmin=None,
@@ -140,6 +146,7 @@ def _build_monthly_map_spec(
     return {
         "cmap": cmap,
         "title": title,
+        "colorbar_label": colorbar_label,
         "output_basename": output_basename,
         "input_filenames": input_filenames,
         "vmin": vmin,
@@ -316,6 +323,7 @@ def _render_lontime_panels(
     cfg = panel_context["cfg"]
     obs_dataset = panel_context["obs_dataset"]
     obs_data = panel_context["obs_data"]
+    colourbar_label = panel_context["colourbar_label"]
     mm_median_bias = panel_context["mm_median_bias"]
     mm_std = panel_context["mm_std"]
     highlight_biases = panel_context["highlight_biases"]
@@ -323,6 +331,7 @@ def _render_lontime_panels(
     month_points = panel_context["month_points"]
     cmap_list = panel_context["cmap_list"]
     title = panel_context["title"]
+    lat_band = panel_context["lat_band"]
     output_basename = panel_context["output_basename"]
     input_filenames = panel_context["input_filenames"]
     obs_vmin = panel_context["obs_vmin"]
@@ -344,7 +353,7 @@ def _render_lontime_panels(
         _build_lontime_panel_spec(
             obs_data,
             cmap_list[0],
-            obs_dataset,
+            colourbar_label,
             f"Obs ({obs_dataset})",
             vmin=obs_vmin,
             vmax=obs_vmax,
@@ -358,7 +367,7 @@ def _render_lontime_panels(
         _build_lontime_panel_spec(
             mm_median_bias,
             cmap_list[1],
-            "Bias (model - obs)",
+            colourbar_label,
             "MM-median bias",
             vmin=-bias_vlim,
             vmax=bias_vlim,
@@ -372,7 +381,7 @@ def _render_lontime_panels(
         _build_lontime_panel_spec(
             mm_std,
             cmap_list[2],
-            "Std dev (models)",
+            colourbar_label,
             "Inter-model std dev",
             vmin=0,
             vmax=std_vmax,
@@ -389,7 +398,7 @@ def _render_lontime_panels(
             _build_lontime_panel_spec(
                 highlight_bias,
                 cmap_list[1],
-                f"Bias {dataset}",
+                colourbar_label,
                 f"{dataset} bias",
                 vmin=-bias_vlim,
                 vmax=bias_vlim,
@@ -409,7 +418,7 @@ def _render_lontime_panels(
                 _build_lontime_panel_spec(
                     bias_diff,
                     cmap_list[1],
-                    "Difference",
+                    colourbar_label,
                     f"{dataset_names[0]} - {dataset_names[1]}",
                     vmin=-bias_vlim,
                     vmax=bias_vlim,
@@ -420,8 +429,19 @@ def _render_lontime_panels(
                 axes[1, i].axis("off")
 
     fig.suptitle(title, fontsize=14)
+    latitude_description = (
+        f"Averaged over {lat_band:g}°S to {lat_band:g}°N."
+        if lat_band is not None
+        else "Averaged over the available latitude range."
+    )
+
     provenance_record = get_provenance_record(
-        output_basename, sorted(list(input_filenames))
+        f"{title}: longitude-month climatology for the "
+        "reference, multi-model median bias, inter-model standard "
+        f"deviation and selected model biases. {latitude_description}",
+        input_filenames,
+        statistics=["clim", "diff", "stddev"],
+        plot_types=["seas"],
     )
     save_figure(output_basename, provenance_record, cfg, bbox_inches="tight")
     logger.info("Lon-time plot saved: %s", output_basename)
@@ -450,11 +470,13 @@ def plot_lon_time_multimodel(
     plot_dict : dict
         Mapping of dataset name → {'cube': iris.cube.Cube, 'filename': ...}.
     plot_spec : dict
-        Plot settings including colormaps, titles, limits, and latitude band.
+        Plot settings including colormaps, titles, limits, latitude band,
+        and optional colorbar label.
     """
     cmap_list = plot_spec["cmap_list"]
     title = plot_spec["title"]
     output_basename = plot_spec["output_basename"]
+    colourbar_label = plot_spec.get("colourbar_label")
     variable = plot_spec.get("variable")
     obs_vmin = plot_spec.get("obs_vmin")
     obs_vmax = plot_spec.get("obs_vmax")
@@ -473,6 +495,8 @@ def plot_lon_time_multimodel(
         return
 
     obs_dataset, obs_cube, model_cubes, obs_data, input_filenames = prepared
+    if colourbar_label is None:
+        colourbar_label = _get_colorbar_label(obs_cube)
     mm_median_bias, mm_std = _compute_multimodel_bias_and_std(
         model_cubes, obs_data
     )
@@ -507,6 +531,7 @@ def plot_lon_time_multimodel(
             "cfg": cfg,
             "obs_dataset": obs_dataset,
             "obs_data": obs_data,
+            "colourbar_label": colourbar_label,
             "mm_median_bias": mm_median_bias,
             "mm_std": mm_std,
             "highlight_biases": highlight_biases,
@@ -514,6 +539,7 @@ def plot_lon_time_multimodel(
             "month_points": month_centres,
             "cmap_list": cmap_list,
             "title": title,
+            "lat_band": lat_band,
             "output_basename": output_basename,
             "input_filenames": input_filenames,
             "obs_vmin": obs_vmin,
@@ -548,6 +574,7 @@ def plot_monthly_maps(
     """
     cmap = plot_spec["cmap"]
     title = plot_spec["title"]
+    colorbar_label = plot_spec["colorbar_label"]
     output_basename = plot_spec["output_basename"]
     input_filenames = plot_spec["input_filenames"]
     vmin = plot_spec.get("vmin")
@@ -625,11 +652,14 @@ def plot_monthly_maps(
             pad=0.06,
             shrink=0.9,
         )
-        cbar.set_label(title)
+        cbar.set_label(colorbar_label)
 
     fig.suptitle(title, fontsize=14)
     provenance_record = get_provenance_record(
-        output_basename, sorted(list(input_filenames))
+        f"{title}: monthly climatology maps.",
+        input_filenames,
+        statistics=["clim"],
+        plot_types=["geo"],
     )
     save_figure(output_basename, provenance_record, cfg, bbox_inches="tight")
     logger.info("Monthly map saved: %s", output_basename)
@@ -637,7 +667,13 @@ def plot_monthly_maps(
 
 
 def plot_map_multimodel(
-    cfg, plot_dict, cmap_list, title, output_basename, lat_band=2.0
+    cfg,
+    plot_dict,
+    cmap_list,
+    title,
+    output_basename,
+    lat_band=2.0,
+    colourbar_label=None,
 ):
     """
     Plot monthly maps for obs, MM-median bias, and inter-model std dev.
@@ -661,6 +697,8 @@ def plot_map_multimodel(
     lat_band : float, optional
         Latitude band (symmetric about equator) to highlight with a box
         (default 2.0 for ±2°).
+    colourbar_label : str, optional
+        Colorbar label; defaults to the observation variable name and units.
     """
     logger.info("Plotting monthly map plots: %s", output_basename)
 
@@ -680,6 +718,8 @@ def plot_map_multimodel(
 
     obs_name, obs_cube = obs_entry
     obs_cube = _replace_fill_values(obs_cube.copy())
+    if colourbar_label is None:
+        colourbar_label = _get_colorbar_label(obs_cube)
     model_cubes = [_replace_fill_values(mc.copy()) for mc in model_cubes]
     obs_data = np.ma.filled(np.ma.asarray(obs_cube.data, dtype=float), np.nan)
 
@@ -704,6 +744,7 @@ def plot_map_multimodel(
         _build_monthly_map_spec(
             cmap_list[0],
             f"Obs ({obs_name}) - {title}",
+            colourbar_label,
             output_basename + "_clim_obs",
             input_filenames,
             vmin=np.nanmin(obs_data),
@@ -720,6 +761,7 @@ def plot_map_multimodel(
         _build_monthly_map_spec(
             cmap_list[1],
             f"MM-median bias - {title}",
+            colourbar_label,
             output_basename + "_model_bias",
             input_filenames,
             vmin=-bias_vlim,
@@ -735,6 +777,7 @@ def plot_map_multimodel(
         _build_monthly_map_spec(
             cmap_list[2],
             f"Inter-model std dev - {title}",
+            colourbar_label,
             output_basename + "_stddev",
             input_filenames,
             vmin=0,
@@ -744,16 +787,108 @@ def plot_map_multimodel(
     )
 
 
+class PressureLevelError(ValueError):
+    """Raised when a required pressure level is not available in a cube."""
+
+
+def _select_pressure_level(cube, dataset, pressure_level, rtol=1e-4):
+    """
+    Return ``cube`` at ``pressure_level`` (in Pa).
+
+    The air_pressure coordinate is converted to Pa and matched with a small
+    relative tolerance, so levels stored in hPa or with float rounding are
+    still found.
+
+    Raises
+    ------
+    PressureLevelError
+        If the cube has no air_pressure coordinate or does not contain
+        exactly one matching level.
+    """
+    try:
+        plev = cube.coord("air_pressure")
+    except iris.exceptions.CoordinateNotFoundError as exc:
+        raise PressureLevelError(
+            f"{dataset}: no air_pressure coordinate"
+        ) from exc
+
+    points_pa = np.atleast_1d(plev.units.convert(plev.points, "Pa"))
+    matches = np.flatnonzero(
+        np.isclose(points_pa, pressure_level, rtol=rtol, atol=0.0)
+    )
+    if matches.size != 1:
+        raise PressureLevelError(
+            f"{dataset}: {pressure_level:g} Pa not found "
+            f"(available: {np.round(points_pa).tolist()} Pa)"
+        )
+
+    plev_dims = cube.coord_dims(plev)
+    if not plev_dims:
+        # Scalar coordinate: the cube is already on the requested level.
+        return cube
+    index = [slice(None)] * cube.ndim
+    index[plev_dims[0]] = int(matches[0])
+    return cube[tuple(index)]
+
+
+def _is_reference(info):
+    """Return True if a dataset entry is the observational reference."""
+    filenames = info["filename"]
+    if not isinstance(filenames, (list, tuple, set)):
+        filenames = [filenames]
+    return any(os.path.basename(str(f)).startswith("OBS") for f in filenames)
+
+
+def _check_required_datasets(plot_dict, kept_dict, skipped, description):
+    """
+    Fail if the reference or too many models were lost; otherwise log.
+
+    Raises
+    ------
+    PressureLevelError
+        If the reference dataset was skipped or fewer than two models remain.
+    """
+    skipped_refs = [ds for ds in skipped if _is_reference(plot_dict[ds])]
+    if skipped_refs:
+        raise PressureLevelError(
+            f"{description}: reference dataset(s) {skipped_refs} missing a "
+            "required pressure level; cannot compute biases."
+        )
+
+    n_models = sum(not _is_reference(info) for info in kept_dict.values())
+    if n_models < 2:
+        raise PressureLevelError(
+            f"{description}: only {n_models} model(s) left after skipping "
+            f"{skipped}; at least two are needed for the multi-model "
+            "statistics."
+        )
+
+    if skipped:
+        logger.warning(
+            "%s: %d of %d datasets skipped (%s); multi-model statistics use "
+            "%d models.",
+            description,
+            len(skipped),
+            len(plot_dict),
+            ", ".join(skipped),
+            n_models,
+        )
+
+
 def _extract_pressure_level(plot_dict, pressure_level):
     """
     Extract a specific pressure level from all cubes in plot_dict.
+
+    Models without the level are skipped with a warning. Missing levels in
+    the reference dataset, or other errors (e.g. invalid units), stop the
+    diagnostic.
 
     Parameters
     ----------
     plot_dict : dict
         Mapping of dataset name → {'cube': iris.cube.Cube, 'filename': ...}.
     pressure_level : float
-        Pressure level to extract (e.g., 100000. for surface, 85000., 20000.).
+        Pressure level in Pa (e.g., 100000. for surface, 85000., 20000.).
 
     Returns
     -------
@@ -761,29 +896,26 @@ def _extract_pressure_level(plot_dict, pressure_level):
         New plot_dict with cubes extracted at the specified pressure level.
     """
     new_plot_dict = {}
+    skipped = []
     for dataset, info in plot_dict.items():
-        cube = info["cube"]
         try:
-            # Extract the specific pressure level
-            extracted_cube = cube.extract(
-                iris.Constraint(air_pressure=pressure_level)
+            cube = _select_pressure_level(
+                info["cube"],
+                dataset,
+                pressure_level,
             )
-            if extracted_cube is None:
-                logger.warning(
-                    f"Could not extract pressure level "
-                    f"{pressure_level} from {dataset}"
-                )
-                continue
-            new_plot_dict[dataset] = {
-                "cube": extracted_cube,
-                "filename": info["filename"],
-            }
-        except Exception as e:
-            logger.warning(
-                f"Error extracting pressure level "
-                f"{pressure_level} from {dataset}: {e}"
-            )
+        except PressureLevelError as exc:
+            logger.warning("Skipping %s", exc)
+            skipped.append(dataset)
             continue
+        new_plot_dict[dataset] = {"cube": cube, "filename": info["filename"]}
+
+    _check_required_datasets(
+        plot_dict,
+        new_plot_dict,
+        skipped,
+        f"Pressure level {pressure_level / 100:g} hPa",
+    )
     return new_plot_dict
 
 
@@ -791,45 +923,60 @@ def _compute_wind_shear(plot_dict, pressure_top, pressure_bottom):
     """
     Compute wind shear (top - bottom) between two pressure levels.
 
+    Models missing either level are skipped with a warning. Missing levels
+    in the reference dataset, or invalid arithmetic (e.g. unit mismatches),
+    stop the diagnostic.
+
     Parameters
     ----------
     plot_dict : dict
         Mapping of dataset name → {'cube': iris.cube.Cube, 'filename': ...}.
     pressure_top : float
-        Upper pressure level (e.g., 20000. for 200 hPa).
+        Upper pressure level in Pa (e.g., 20000. for 200 hPa).
     pressure_bottom : float
-        Lower pressure level (e.g., 85000. for 850 hPa).
+        Lower pressure level in Pa (e.g., 85000. for 850 hPa).
 
     Returns
     -------
     shear_plot_dict : dict
         New plot_dict with wind shear (u_top - u_bottom) cubes.
     """
+    shear_label = (
+        f"zonal wind shear ({pressure_top / 100:g} hPa - "
+        f"{pressure_bottom / 100:g} hPa)"
+    )
     shear_plot_dict = {}
+    skipped = []
     for dataset, info in plot_dict.items():
-        cube = info["cube"]
         try:
-            # Extract both pressure levels
-            cube_top = cube.extract(iris.Constraint(air_pressure=pressure_top))
-            cube_bottom = cube.extract(
-                iris.Constraint(air_pressure=pressure_bottom)
+            cube_top = _select_pressure_level(
+                info["cube"],
+                dataset,
+                pressure_top,
             )
-
-            if cube_top is None or cube_bottom is None:
-                logger.warning(
-                    f"Could not extract both pressure levels from {dataset}"
-                )
-                continue
-
-            # Compute shear
-            shear_cube = cube_top - cube_bottom
-            shear_plot_dict[dataset] = {
-                "cube": shear_cube,
-                "filename": info["filename"],
-            }
-        except Exception as e:
-            logger.warning(f"Error computing wind shear for {dataset}: {e}")
+            cube_bottom = _select_pressure_level(
+                info["cube"],
+                dataset,
+                pressure_bottom,
+            )
+        except PressureLevelError as exc:
+            logger.warning("Skipping %s", exc)
+            skipped.append(dataset)
             continue
+
+        shear_cube = cube_top - cube_bottom
+        shear_cube.long_name = shear_label
+        shear_plot_dict[dataset] = {
+            "cube": shear_cube,
+            "filename": info["filename"],
+        }
+
+    _check_required_datasets(
+        plot_dict,
+        shear_plot_dict,
+        skipped,
+        shear_label.capitalize(),
+    )
     return shear_plot_dict
 
 
@@ -905,11 +1052,9 @@ def main(cfg):
         apply_coastal_mask=True,
     )
 
-    # Extract surface wind (100000 Pa) 
-    # Compute wind shear (200 hPa - 850 hPa)
+    # Extract surface wind (1000 hPa) and compute wind shear
+    # (200 hPa - 850 hPa). Models missing a level are skipped with a warning.
     eio_wind_surface = _extract_pressure_level(eio_wind_monthly, 100000.0)
-    eio_wind_850 = _extract_pressure_level(eio_wind_monthly, 85000.0)
-    eio_wind_200 = _extract_pressure_level(eio_wind_monthly, 20000.0)
     eio_wind_shear = _compute_wind_shear(eio_wind_monthly, 20000.0, 85000.0)
 
     plot_lon_time_multimodel(
@@ -918,10 +1063,11 @@ def main(cfg):
         {
             "cmap_list": ["cmo.delta", "BrBG", "RdPu"],
             "title": (
-                "Indian Ocean equatorial zonal wind (surface, 1000 hPa) "
+                f"Indian Ocean equatorial zonal wind (surface, 1000 hPa, ±{LAT_BAND_AVG}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_wind_surface",
+            "colourbar_label": "Zonal wind speed / m $\\mathregular{s^{-1}}$",
             "variable": "ua",
             "lat_band": LAT_BAND_AVG,
         },
@@ -933,9 +1079,11 @@ def main(cfg):
             "cmap_list": ["cmo.delta", "BrBG", "RdPu"],
             "title": (
                 "Indian Ocean equatorial zonal wind shear "
-                "(200 hPa - 850 hPa) — monthly climatology"
+                f"(200 hPa - 850 hPa, ±{LAT_BAND_AVG}°) "
+                "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_wind_shear",
+            "colourbar_label": "Zonal wind speed / m $\\mathregular{s^{-1}}$",
             "variable": "ua",
             "lat_band": LAT_BAND_AVG,
         },
@@ -945,8 +1093,10 @@ def main(cfg):
         eio_sst_monthly,
         {
             "cmap_list": ["RdYlBu_r", "RdBu_r", "RdPu"],
-            "title": ("Indian Ocean equatorial SST " "— monthly climatology"),
+            "title": (f"Indian Ocean equatorial SST (±{LAT_BAND_AVG}°) "
+                       "— monthly climatology"),
             "output_basename": "lon_time_eio_sst",
+            "colourbar_label": "SST / $^\\circ$C",
             "variable": "tos",
             "lat_band": LAT_BAND_AVG,
         },
@@ -957,10 +1107,12 @@ def main(cfg):
         {
             "cmap_list": ["cmo.deep", "cmo.tarn", "RdPu"],
             "title": (
-                "Indian Ocean equatorial 20°C isotherm depth "
+                f"Indian Ocean equatorial 20°C isotherm depth "
+                f"(±{LAT_BAND_AVG}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_t20d",
+            "colourbar_label": "Isotherm depth / m",
             "variable": "t20d",
             "lat_band": LAT_BAND_AVG,
         },
@@ -971,12 +1123,14 @@ def main(cfg):
         {
             "cmap_list": ["cmo.rain", "BrBG", "RdPu"],
             "title": (
-                "Indian Ocean equatorial precipitation "
+                f"Indian Ocean equatorial precipitation "
+                f"(±{LAT_BAND_AVG}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_pr",
+            "colourbar_label": "Precipitation / mm day$^{-1}$",
             "variable": "pr",
-            "bias_vlim": 0.00008,
+            "bias_vlim": 6,
             "lat_band": LAT_BAND_AVG,
         },
     )
@@ -986,6 +1140,7 @@ def main(cfg):
         eio_wind_surface,
         cmap_list=["BrBG", "BrBG", "RdPu"],
         title="Indian Ocean equatorial zonal wind — monthly climatology",
+        colourbar_label="Zonal wind speed / m $\\mathregular{s^{-1}}$",
         output_basename="map_eio_wind_surface",
         lat_band=LAT_BAND_AVG,
     )
@@ -994,6 +1149,7 @@ def main(cfg):
         eio_sst_monthly,
         cmap_list=["RdYlBu_r", "RdBu_r", "RdPu"],
         title="Indian Ocean equatorial SST — monthly climatology",
+        colourbar_label="SST / $^\\circ$C",
         output_basename="map_eio_sst",
         lat_band=LAT_BAND_AVG,
     )
@@ -1003,6 +1159,7 @@ def main(cfg):
         cmap_list=["cmo.deep", "cmo.tarn", "RdPu"],
         title="Indian Ocean equatorial 20°C " \
         "isotherm depth — monthly climatology",
+        colourbar_label="Isotherm depth / m",
         output_basename="map_eio_t20d",
         lat_band=LAT_BAND_AVG,
     )
@@ -1011,6 +1168,7 @@ def main(cfg):
         eio_pr_monthly,
         cmap_list=["cmo.rain", "BrBG", "RdPu"],
         title="Indian Ocean equatorial precipitation — monthly climatology",
+        colourbar_label="Precipitation / mm day$^{-1}$",
         output_basename="map_eio_pr",
         lat_band=LAT_BAND_AVG,
     )
