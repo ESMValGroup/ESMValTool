@@ -680,6 +680,10 @@ authors:
     name: Dennis, John
     institute: NCAR, USA
     orcid:
+  ellis_hannah:
+    name: Ellis, Hannah
+    institute: MetOffice, UK
+    orcid: 0009-0004-3883-7874
   gillet_zoe:
     name: Gillet, Zoe
     institute: Bureau of Meterology, Australia
