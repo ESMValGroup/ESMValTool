@@ -35,7 +35,7 @@ datasets:
   #- {dataset: MPI-ESM1-2-LR, timerange: 1850/1860}
   #- {dataset: NorESM2-LM, timerange: 1/10} #only see 1pctCO2-rad on Levante, goes up to 140
   #- {dataset: UKESM1-0-LL, ensemble: r1i1p1f2, start_year: 1950, end_year: 1960}
-  - {dataset: ACCESS-ESM1-6, project: CMIP7, timerange: 201/210, grid: g115, mip: atmos, frequency: mon, ensemble: r1i1p1f1}
+  - {dataset: ACCESS-ESM1-6, start_year: 201, end_year: 209, project: CMIP7, grid: g115, frequency: mon, ensemble: r1i1p1f1}
 
 
 preprocessors:
@@ -113,25 +113,27 @@ diagnostics:
       tas: &tas
         preprocessor: tas_preproc
         project: CMIP6
-        mip: Amon
         exp: 1pctCO2-bgc
         ensemble: r1i1p1f1
         grid: gn
         branding_suffix: tavg-h2m-hxy-u
         region: glb
+        mip: atmos
       # co2s:
       #   <<: *tas
       #   short_name: co2s
+      #   branding_suffix:
       # netAtmosLandCO2Flux:
       #   <<: *tas
       #   preprocessor: landflux_preproc
       #   mip: Emon
       #   short_name: netAtmosLandCO2Flux
-      # gpp:
-      #   <<: *tas
-      #   preprocessor: landflux_preproc
-      #   mip: Lmon
-      #   short_name: gpp
+      gpp:
+        <<: *tas
+        preprocessor: landflux_preproc
+        mip: land
+        short_name: gpp
+        branding_suffix: tavg-u-hxy-lnd
       # fgco2:
       #   <<: *tas
       #   preprocessor: oceanflux_preproc
@@ -139,10 +141,10 @@ diagnostics:
       #   short_name: fgco2
     #additional_datasets: *tas_datasets
     scripts:
-      null
-      # main:
-      #   script: carbon_cycle/carbon_feedback_preparation.py
-      #   write_legacy_csv: true
+      #null
+      main:
+        script: carbon_cycle/carbon_feedback_preparation.py
+        write_legacy_csv: true
 
 
   # cc_feedbacks:
