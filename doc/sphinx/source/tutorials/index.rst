@@ -5,6 +5,13 @@ Tutorials
 
 A tutorial is available on :doc:`ESMValTool Tutorial </tutorials/tutorial_overview>`.
 
+.. attention::
+   We are currently in the process of porting the tutorial to the ESMValTool
+   documentation. As we are still in the process of porting the **advanced
+   episodes** they could still be found at the `old tutorial website
+   <https://tutorial.esmvaltool.org/>`_.
+
+
 Learning resources
 ------------------
 
