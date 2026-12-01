@@ -5,7 +5,7 @@
 """Script to download NSIDC-G02202-nh."""
 
 import logging
-from datetime import datetime
+from datetime import UTC, datetime
 
 from dateutil import relativedelta
 
@@ -15,7 +15,12 @@ logger = logging.getLogger(__name__)
 
 
 def download_dataset(
-    original_data_dir, dataset, dataset_info, start_date, end_date, overwrite
+    original_data_dir,
+    dataset,
+    dataset_info,
+    start_date,
+    end_date,
+    overwrite,
 ):
     """Download dataset.
 
@@ -35,9 +40,9 @@ def download_dataset(
         Overwrite already downloaded files
     """
     if start_date is None:
-        start_date = datetime(1979, 1, 1)
+        start_date = datetime(1979, 1, 1, tzinfo=UTC)
     if end_date is None:
-        end_date = datetime(2024, 6, 1)
+        end_date = datetime(2024, 6, 1, tzinfo=UTC)
 
     loop_date = start_date
 
@@ -67,11 +72,11 @@ def download_dataset(
     )
 
     datels = [
-        datetime(1978, 11, 1),
-        datetime(1987, 7, 30),
-        datetime(1991, 12, 30),
-        datetime(1995, 9, 30),
-        datetime(2007, 12, 30),
+        datetime(1978, 11, 1, tzinfo=UTC),
+        datetime(1987, 7, 30, tzinfo=UTC),
+        datetime(1991, 12, 30, tzinfo=UTC),
+        datetime(1995, 9, 30, tzinfo=UTC),
+        datetime(2007, 12, 30, tzinfo=UTC),
         end_date,
     ]
     suffls = ["n07", "F08", "F11", "F13", "F17"]
@@ -89,7 +94,9 @@ def download_dataset(
 
         downloader.download_folder(
             base_path.format(
-                year=loop_date.year, month=loop_date.month, other=suffix
+                year=loop_date.year,
+                month=loop_date.month,
+                other=suffix,
             ),
             [],
         )

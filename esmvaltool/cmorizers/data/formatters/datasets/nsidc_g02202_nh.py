@@ -4,7 +4,6 @@
 # pylint: disable=R0917
 # pylint: disable=E1121
 # pylint: disable=too-many-locals
-# flake8: noqa
 """ESMValTool CMORizer for Sea Ice Concentration CDR (Northern Hemisphere).
 
 Tier
@@ -33,9 +32,8 @@ import logging
 import os
 import re
 
-import numpy as np
-
 import iris
+import numpy as np
 from cf_units import Unit
 from iris.coords import AuxCoord
 
