@@ -46,11 +46,11 @@ def _get_filepaths(in_dir, basename, yyyy):
     """Find correct name of file (extend basename with timestamp)."""
     f_name = basename.format(year=yyyy)
     regex = re.compile(f_name)
-    return_files = []
-    for files in os.listdir(in_dir):
-        if regex.match(files):
-            return_files.append(os.path.join(in_dir, files))
-
+    return_files = [
+        os.path.join(in_dir, files)
+        for files in os.listdir(in_dir)
+        if regex.match(files)
+    ]
     return return_files
 
 
@@ -70,14 +70,13 @@ def _prom_dim_coord(cube, _field, _filename):
 
 def _create_coord(cubes, var_name, standard_name):
     cube = cubes.extract_cube(standard_name)
-    coord = AuxCoord(
+    return AuxCoord(
         cube.data,
         standard_name=standard_name,
         long_name=cube.long_name,
         var_name=var_name,
         units="degrees",  # cube.units,
     )
-    return coord
 
 
 def _extract_variable(raw_var, cmor_info, attrs, filepath, out_dir, latlon):
@@ -103,12 +102,10 @@ def _extract_variable(raw_var, cmor_info, attrs, filepath, out_dir, latlon):
     )
     cube.add_aux_coord(area_type)
 
-    # cube.convert_units(cmor_info.units)
     cube.units = "%"
     cube.data[cube.data > 100] = np.nan
     cube = cube * 100
 
-    # utils.fix_coords(cube) #latlon multidimensional
     utils.fix_var_metadata(cube, cmor_info)
     utils.set_global_atts(cube, attrs)
 
