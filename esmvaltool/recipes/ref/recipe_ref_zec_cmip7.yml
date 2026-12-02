@@ -52,7 +52,6 @@ diagnostics:
         frequency: mon
         region: glb
         branding_suffix: tavg-h2m-hxy-u
-        drs_specs: MIP-DRS7
         additional_datasets:
           - {dataset: CanESM5-1, ensemble: r1i1p2f1, timerange: 1940/1959}
       tas:
@@ -67,7 +66,6 @@ diagnostics:
         frequency: mon
         region: glb
         branding_suffix: tavg-h2m-hxy-u
-        drs_specs: MIP-DRS7
         additional_datasets:
           - {dataset: CanESM5-1, ensemble: r1i1p2f1, timerange: 1950/2049}
     scripts:
