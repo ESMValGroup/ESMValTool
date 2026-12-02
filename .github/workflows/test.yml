@@ -44,9 +44,8 @@ jobs:
         with:
           frozen: true
           environments: ${{ matrix.environment }}
-      # TODO reinstate once scikit-image is installed
-      # - name: Check dependencies are compatible
-      #   run: pip check
+      - name: Check dependencies are compatible
+        run: pip check
       - name: Check code quality
         run: pre-commit run -a
       - name: Run tests
