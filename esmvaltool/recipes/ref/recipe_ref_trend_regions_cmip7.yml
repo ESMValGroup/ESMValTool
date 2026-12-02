@@ -15,19 +15,6 @@ documentation:
     - weigel_katja
   title: Linear trends.
 
-datasets:
-  # - {dataset: MIROC6,      project: CMIP6, exp: historical, mip: Amon, ensemble: r1i1p1f1, grid: gn}
-  - dataset: ACCESS-ESM1-6
-    drs_specs: MIP-DRS7
-    project: CMIP7
-    exp: historical
-    ensemble: r1i1p1f1
-    activity: CMIP
-    institute: ACCESS-Consortium
-    mip: atmos
-    frequency: mon
-    region: glb
-
 preprocessors:
   trend_ua200: &trend200
     extract_levels:
@@ -42,11 +29,13 @@ diagnostics:
   tas_trends:
     variables:
       tas:
-        grid: g115
         mip: Amon
         timerange: 1992/2021
-        branding_suffix: tavg-h2m-hxy-u
         additional_datasets:
+          - &cmip7_model {dataset: ACCESS-ESM1-6, project: CMIP7,
+                          exp: historical, ensemble: r1i1p1f1, grid: g115,
+                          activity: CMIP, institute: ACCESS-Consortium, mip: atmos,
+                          frequency: mon, region: glb, branding_suffix: tavg-h2m-hxy-u}
           - {dataset: HadCRUT5, project: OBS, type: ground,
              version: 5.0.1.0-analysis, tier: 2}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1,
@@ -124,11 +113,10 @@ diagnostics:
   pr_trends:
     variables:
       pr:
-        grid: g115
         mip: Amon
         timerange: 1992/2021
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: GPCP-V3.3, project: obs4MIPs, tier: 1,
              reference_for_metric: true}
           - {dataset: ERA5, project: native6, type: reanaly, version: v1,
@@ -161,11 +149,10 @@ diagnostics:
   psl_trends:
     variables:
       psl:
-        grid: g115
         mip: Amon
         timerange: 1992/2021
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1,
              reference_for_metric: true}
     scripts:
@@ -196,11 +183,10 @@ diagnostics:
     variables:
       ua:
         preprocessor: trend_ua200
-        grid: g110
         mip: Amon
         timerange: 1992/2021
-        branding_suffix: tavg-p19-hxy-air
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-air}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1,
              reference_for_metric: true}
     scripts:
@@ -230,11 +216,10 @@ diagnostics:
     variables:
       hus:
         preprocessor: trend_hus200
-        grid: g110
         mip: Amon
         timerange: 1992/2021
-        branding_suffix: tavg-p19-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1,
              reference_for_metric: true}
     scripts:
