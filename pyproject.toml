@@ -129,9 +129,7 @@ addopts = [
     "--html=test-reports/report.html",
 ]
 log_cli_level = "INFO"
-env = [
-    "MPLBACKEND=Agg",
-]
+env = ["MPLBACKEND=Agg"]
 log_level = "WARNING"
 minversion = "6"
 markers = [
@@ -366,7 +364,7 @@ test-py315 = { features = ["py315", "esmvalcore", "all", "test"], solve-group = 
 "pandas" = "*"
 "pip" = "!=21.3"
 "progressbar2" = "*"
-"prov-core" = "*"
+"prov-core" = "<3.3"
 "pyproj" = ">=2.1"
 "python" = ">=3.12"
 "python-cdo" = "*"
