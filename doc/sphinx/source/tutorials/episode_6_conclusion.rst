@@ -23,7 +23,6 @@ Conclusion of the basic tutorial
          * Where can I get help?
          * What if I find a bug?
          * Where can I find more information about ESMValTool?
-         * How can I cite ESMValTool?
 
       .. grid-item-card:: Objectives
 
@@ -115,11 +114,6 @@ To report a bug, please create a new issue using the
 In your bug report, please describe the problem as clearly and as completely as
 possible. You may need to include a recipe or the output log as well.
 
-How do I cite the tutorial?
-===========================
-
-Please use the citation information available at
-`Zenodo <https://doi.org/10.5281/zenodo.3974591>`_.
 
 .. admonition:: Key points
    :class: important
