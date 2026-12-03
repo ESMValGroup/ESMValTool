@@ -20,7 +20,7 @@ documentation:
     - trr181
 
 
-datasets:
+#datasets:
   #- {dataset: ACCESS-ESM1-5, timerange: 101/110} #101/250
   #- {dataset: BCC-CSM2-MR, timerange: 1850/1860} #/2000
   #- {dataset: CanESM5, timerange: 1850/1860}
@@ -35,7 +35,7 @@ datasets:
   #- {dataset: MPI-ESM1-2-LR, timerange: 1850/1860}
   #- {dataset: NorESM2-LM, timerange: 1/10} #only see 1pctCO2-rad on Levante, goes up to 140
   #- {dataset: UKESM1-0-LL, ensemble: r1i1p1f2, start_year: 1950, end_year: 1960}
-  - {dataset: ACCESS-ESM1-6, start_year: 201, end_year: 209, project: CMIP7, grid: g115, frequency: mon, ensemble: r1i1p1f1}
+  #- {dataset: ACCESS-ESM1-6, start_year: 201, end_year: 209, project: CMIP7, grid: g115, frequency: mon, ensemble: r1i1p1f1}
 
 
 preprocessors:
@@ -72,7 +72,7 @@ preprocessors:
       area_type: sea
 
   land_preproc: &land_preproc
-    #<<: *land_fraction_weighting
+    <<: *land_fraction_weighting
     <<: *stat_sum
     #mask_landsea:
     #  mask_out: sea
@@ -112,39 +112,51 @@ diagnostics:
     variables:
       tas: &tas
         preprocessor: tas_preproc
-        project: CMIP6
-        exp: 1pctCO2-bgc
-        ensemble: r1i1p1f1
-        grid: gn
+        #exp: 1pctCO2-bgc
         branding_suffix: tavg-h2m-hxy-u
         region: glb
         mip: atmos
-      # co2s:
-      #   <<: *tas
-      #   short_name: co2s
-      #   branding_suffix:
-      # netAtmosLandCO2Flux:
-      #   <<: *tas
-      #   preprocessor: landflux_preproc
-      #   mip: Emon
-      #   short_name: netAtmosLandCO2Flux
-      gpp:
+        additional_datasets:
+          - &ACCESS-ESM1-6 {dataset: ACCESS-ESM1-6, start_year: 201, end_year: 350, project: CMIP7, grid: g115, frequency: mon, ensemble: r1i1p1f1, exp: 1pctCO2-bgc}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2-rad}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2}
+          - {<<: *ACCESS-ESM1-6, exp: piControl}
+      nbp:
         <<: *tas
         preprocessor: landflux_preproc
         mip: land
-        short_name: gpp
         branding_suffix: tavg-u-hxy-lnd
-      # fgco2:
-      #   <<: *tas
-      #   preprocessor: oceanflux_preproc
-      #   mip: Omon
-      #   short_name: fgco2
-    #additional_datasets: *tas_datasets
+        short_name: nbp
+        additional_datasets:
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2-bgc}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2-rad}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2}
+          - {<<: *ACCESS-ESM1-6, exp: piControl}
+      #gpp:
+      #  <<: *tas
+      #  preprocessor: landflux_preproc
+      #  mip: land
+      #  short_name: gpp
+      #  branding_suffix: tavg-u-hxy-lnd
+      fgco2:
+        <<: *tas
+        preprocessor: oceanflux_preproc
+        mip: ocnBgchem
+        branding_suffix: tavg-u-hxy-sea
+        short_name: fgco2
+        additional_datasets:
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2-bgc, grid: g118}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2-rad, grid: g118}
+          - {<<: *ACCESS-ESM1-6, exp: 1pctCO2, grid: g118}
+          - {<<: *ACCESS-ESM1-6, exp: piControl, grid: g118}
     scripts:
-      #null
       main:
         script: carbon_cycle/carbon_feedback_preparation.py
         write_legacy_csv: true
+        legacy_csv_column_order: ['YEAR', 'tas', 'CO2', 'nbp', 'fgco2']
+        add_co2_coord: true
+        co2_start:
+          ACCESS-ESM1-6: 284.3
 
 
   # cc_feedbacks:
