@@ -35,20 +35,18 @@ files that contain pointers to the requested data types, directives for the prep
 will be subject to, and directives for the actual diagnostics that will be run with the now preprocessed data.
 Data preprocessing is done via the [ESMValCore](https://docs.esmvaltool.org/projects/ESMValCore/en/latest/quickstart/index.html) package, a pure Python, highly-optimized scientific library, developed by the ESMValTool core developers,
 and that performs a number of common analysis tasks
-such as regridding, masking, levels extraction etc. [Diagnostics](https://docs.esmvaltool.org/en/latest/develop/diagnostic.html) are written in a variety of programming languages (Python, NCL, R, Julia) and are developed by the wider
+such as regridding, masking, levels extraction etc. [Diagnostics](https://docs.esmvaltool.org/en/latest/develop/diagnostic.html) are written in a variety of programming languages (Python, NCL, R) and are developed by the wider
 scientific community, and included after a scientific and technical review process.
 
 # Input data
 
 ESMValTool can run with the following types of [data as input](https://docs.esmvaltool.org/en/latest/input.html):
 
-- CMIP6
-- CMIP5
-- CMIP3
-- [observational and re-analysis datasets](https://docs.esmvaltool.org/en/latest/input.html#supported-datasets-for-which-a-cmorizer-script-is-available)
-- obs4MIPs
-- ana4mips
-- CORDEX ([work in progress](https://docs.esmvaltool.org/en/latest/input.html#cordex-note))
+- CMIP7/CMIP6/CMIP5/CMIP3
+- CORDEX-CMIP6/CORDEX ([work in progress](https://docs.esmvaltool.org/en/latest/input.html#cordex-note))
+- obs4MIPs/ana4MIPs
+- [observational and re-analysis datasets](https://docs.esmvaltool.org/en/latest/input.html#observations)
+- [model data as written by the model for some models](https://docs.esmvaltool.org/projects/ESMValCore/en/latest/quickstart/find_data.html#supported-native-models)
 
 # Getting started
 

@@ -24,7 +24,7 @@ def get_provenance_record(attributes, ancestor_files, plot_type):
         "caption": caption,
         "statistics": ["corr"],
         "domains": ["global"],
-        "plot_type": plot_type,
+        "plot_types": [plot_type],
         "authors": [
             "andela_bouwe",
         ],
@@ -55,7 +55,9 @@ def main(cfg):
                 reference = iris.load_cube(reference_filename)
                 reference = reference.collapsed("time", MEAN)
                 logger.info(
-                    "Reference cube:\n%s\n%s", reference_filename, reference
+                    "Reference cube:\n%s\n%s",
+                    reference_filename,
+                    reference,
                 )
                 break
         else:

@@ -71,24 +71,28 @@ def grouped_data(cfg):
     for exp in group_data:
         if exp in cfg["experiments"]["simulation"]:
             data_grouped["zecmip_data"] = select_metadata(
-                input_data, short_name="tas", exp=exp
+                input_data,
+                short_name="tas",
+                exp=exp,
             )
         elif exp in cfg["experiments"]["reference"]:
             data_grouped["base"] = select_metadata(
-                input_data, short_name="tas", exp=exp
+                input_data,
+                short_name="tas",
+                exp=exp,
             )
         else:
             raise ValueError(
                 f"{exp} is not a valid experiment for calculating ZEC, "
                 f"please check the configuration value of 'experiments'. "
-                f"Current accepted experiments are {cfg['experiments']}"
+                f"Current accepted experiments are {cfg['experiments']}",
             )
     if "zecmip_data" not in data_grouped or "base" not in data_grouped:
         raise ValueError(
             f"Data does not include experiments valid for ZEC computation, "
             f"please check the configuration value of 'experiments'. "
             f"Current accepted experiments are {cfg['experiments']}, "
-            f"received experiments are {list(group_data.keys())}"
+            f"received experiments are {list(group_data.keys())}",
         )
     return data_grouped
 
@@ -106,7 +110,9 @@ def calculate_zec(cfg):
         # Match correct anomaly base data, no ensemble key for means
         if "_r" in data["alias"]:
             match_base = select_metadata(
-                base, dataset=data["dataset"], ensemble=data["ensemble"]
+                base,
+                dataset=data["dataset"],
+                ensemble=data["ensemble"],
             )
         else:
             match_base = select_metadata(base, dataset=data["dataset"])
@@ -168,7 +174,7 @@ def plot_zec_timeseries(zec, cfg):
     fig.savefig(plot_path)
     plt.close()
     logger.info("Wrote %s", plot_path)
-    prov_dict = {"caption": "ZEC timeseries", "plot_type": "times"}
+    prov_dict = {"caption": "ZEC timeseries", "plot_types": ["times"]}
     write_provenance(cfg, plot_path, prov_dict)
 
 
@@ -176,8 +182,8 @@ def calc_zec_x(zec, x_i):
     """Calculate ZEC mean of 20 years centered on year x."""
     zec_x = {}
     for model in zec:
-        # ZEC_X is the 20-year anomaly centered at year x
-        zec_x[model] = np.mean(zec[model].data[x_i - 10 : x_i + 9])
+        # For year x, use indices x-10 through x+9 inclusive (20 years).
+        zec_x[model] = np.mean(zec[model].data[x_i - 10 : x_i + 10])
     return zec_x
 
 
@@ -209,7 +215,7 @@ def plot_zec_x_bar(zec_x, x_i, cfg):
     fig.savefig(plot_path)
     plt.close()
     logger.info("Wrote %s", plot_path)
-    prov_dict = {"caption": f"Barplot of ZEC_{x_i}", "plot_type": "bar"}
+    prov_dict = {"caption": f"Barplot of ZEC_{x_i}", "plot_types": ["bar"]}
     write_provenance(cfg, plot_path, prov_dict)
 
 
@@ -223,6 +229,7 @@ def write_provenance(cfg, path, *args):
         "authors": ["gier_bettina"],
         "references": ["macdougall20"],
         "ancestors": [d["filename"] for d in input_data],
+        "domains": ["global"],
     }
     for add_dict in args:
         for key in add_dict:
