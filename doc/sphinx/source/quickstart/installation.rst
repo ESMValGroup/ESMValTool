@@ -4,7 +4,7 @@
 Installation
 ************
 
-ESMValTool supports Python 3.12 and later and requires Linux or MacOS.
+ESMValTool supports Python 3.13 and later and requires Linux or MacOS.
 Successful usage on Windows has been reported by following the Linux
 installation instructions with
 `WSL <https://learn.microsoft.com/en-us/windows/wsl/install>`__.
