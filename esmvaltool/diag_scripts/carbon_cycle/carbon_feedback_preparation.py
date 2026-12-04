@@ -151,6 +151,8 @@ def write_csv(data, cfg):
             # reorder columnms according to legacy standard
             logger.info(dfs.head())
             dfs = dfs[cfg["legacy_csv_column_order"]]
+            # In legacy format, years are expected to always start at 1850
+            dfs["YEAR"] = dfs["YEAR"] + 1850 - dfs["YEAR"][0]
             dfs["YEAR"] = dfs["YEAR"].astype(int)
             df_final = column_rename(dfs)
             logger.info(df_final.head())
