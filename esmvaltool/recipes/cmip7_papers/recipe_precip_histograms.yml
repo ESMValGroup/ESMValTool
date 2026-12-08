@@ -9,8 +9,8 @@ documentation:
 
 
 datasets:
-  # one year is enough data
-  - {dataset: ERA5, project: native6, type: reanaly, version: v1, tier: 3, frequency: 1hr, alias: 'ERA5'}
+  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1985, end_year: 2025}
+#  - {dataset: ERA5, project: native6, type: reanaly, version: v1, tier: 3, frequency: 1hr, alias: 'ERA5'}
 #  - {dataset: ICON-XPP, project: ICON, exp: tvp1802_001, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
 #  - {dataset: ICON-XPP, project: ICON, exp: historical-202510p1, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
 ###  - {project: CMIP7, dataset: '*', exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
@@ -61,6 +61,15 @@ preprocessors:
       bin_range:
         - 0.0
         - 20.0
+
+  pp_perc80:
+    custom_order: true
+    climate_statistics:
+      period: month
+      operator: percentile
+      percent: 80
+    convert_units:
+      units: mm hour-1
 
 
 diagnostics:
@@ -120,13 +129,40 @@ diagnostics:
 #            axes.titlepad: 15.0
 #        suptitle: 'PDF of daily precipitation rates'
 
-  precip_rate_pdf2:
-    description: Plot PDF of daily precipitation rates.
+#  precip_rate_pdf2:
+#    description: Plot PDF of daily precipitation rates.
+#    variables:
+#      pr:
+#        preprocessor: pp_daily2
+#        mip: day
+#        timerange: '2011/2020'
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#    scripts:
+#      plot:
+#        script: plot_histogram.py
+#        log_y: true
+#        ylim:
+#          - 0.0
+#          - 1.0
+#        suptitle: 'Tropics (30S-30N), 2011-2020'
+#        xlabel: 'Daily mean precipitation rate [mm hr-1]'
+#        ylabel: 'Probability density'
+
+  precip_perc80_clim:
+    description: Calculate 80th percentile per month.
     variables:
       pr:
-        preprocessor: pp_daily2
+        preprocessor: pp_perc80
         mip: day
-        timerange: '2011/2020'
+        timerange: '1985/2021'
         supplementary_variables:
           - short_name: areacella
             skip: true
@@ -136,13 +172,4 @@ diagnostics:
             skip: true
           - short_name: sftof
             skip: true
-    scripts:
-      plot:
-        script: plot_histogram.py
-        log_y: true
-        ylim:
-          - 0.0
-          - 1.0
-        suptitle: 'Tropics (30S-30N), 2011-2020'
-        xlabel: 'Daily mean precipitation rate [mm hr-1]'
-        ylabel: 'Probability density'
+    scripts: null
