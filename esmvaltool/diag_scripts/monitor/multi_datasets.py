@@ -1779,9 +1779,9 @@ class MultiDatasets(MonitorBase):
             # add text to display significance level or confidence level
             x_pos = 1
             y_pos = 1
-            axes.text(x_pos, y_pos, f'{float(siglvl)*100.}% sig. level',
-                      horizontalalignment='right',
-                      verticalalignment='bottom',
+            axes.text(x_pos, y_pos, f"{float(siglvl)*100.}% sig. level",
+                      horizontalalignment="right",
+                      verticalalignment="bottom",
                       transform=axes.transAxes,
                       fontsize=9)
 
