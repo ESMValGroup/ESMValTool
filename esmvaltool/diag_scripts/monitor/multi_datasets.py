@@ -315,6 +315,10 @@ rasterize: bool, optional (default: False)
     is only relevant for vector graphics (e.g., ``output_file_type: 'pdf'``).
 show_stats: bool, optional (default: True)
     Show basic statistics on the plots.
+siglvl: float, optional (default: 0.05)
+    Sinificance level used together with the t-test preprocessor. Pixels with
+    p-value above this threshold are masked as non-significant (stippled).
+    Lower values increase confidence of significant areas.
 time_format: str, optional (default: None)
     :func:`~datetime.datetime.strftime` format string that is used to format
     the time axis using :class:`matplotlib.dates.DateFormatter`. If ``None``,
