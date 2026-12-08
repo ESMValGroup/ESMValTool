@@ -1,6 +1,7 @@
 """Print out the input files used to generate a result."""
 
 import argparse
+from urllib.parse import unquote
 
 from prov.model import ProvDerivation, ProvDocument
 
@@ -27,8 +28,9 @@ def prov2files(filename):
     for rec in provenance.get_records(ProvDerivation):
         # Find all derivation relations
         generated, used = rec.args[:2]
-        source_files.add(used.localpart)
-        generated_files.add(generated.localpart)
+        # Paths are percent-encoded in the provenance.
+        source_files.add(unquote(used.localpart))
+        generated_files.add(unquote(generated.localpart))
 
     # Filter out intermediate files
     intermediate_files = source_files & generated_files
