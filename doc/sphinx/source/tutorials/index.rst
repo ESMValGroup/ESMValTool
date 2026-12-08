@@ -34,3 +34,9 @@ While these are tailored for ACCESS users, they are still very informative.
    Configuration <episode_4_configuration>
    Running your first recipe <episode_5_recipe>
    Conclusion of basic tutorial <episode_6_conclusion>
+   Writing your own recipe <episode_7_preprocessor>
+   Development and contribution <episode_8_development>
+   Writing your own diagnostic script <episode_9_diagnostics>
+   CMORizing observational data <episode_10_cmorization>
+   Debugging <episode_11_debugging>
+   Using the ESMValCore API <episode_12_esmvalcoreapi>
