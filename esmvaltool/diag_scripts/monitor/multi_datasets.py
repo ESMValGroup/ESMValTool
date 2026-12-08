@@ -1761,7 +1761,6 @@ class MultiDatasets(MonitorBase):
         self._customize_plot(plot_type, axes, dataset)
 
         # Introduce hatching for non-significant areas
-        print(cube.ancillary_variables("p-value"))
         if cube.ancillary_variables("p-value"):
             hatching_cube = cube.copy(
                 da.where(cube.ancillary_variables("p-value")[0].lazy_data() <=
@@ -1773,12 +1772,10 @@ class MultiDatasets(MonitorBase):
                 "hatches": ["....."],
                 "levels": [-0.5, 0.5],
             }
-            #right = x_coord.points.max()
-            #top = y_coord.points.max()
+            # add text to display significance level or confidence level
             x_pos = 1
             y_pos = 1
-            #axes.text(x_pos, y_pos, r'$\alpha$'f'={siglvl}',
-            axes.text(x_pos, y_pos, f'{(1.-float(siglvl))*100.}% conf. level',
+            axes.text(x_pos, y_pos, f'{float(siglvl)*100.}% sig. level',
                       horizontalalignment='right',
                       verticalalignment='bottom',
                       transform=axes.transAxes,
