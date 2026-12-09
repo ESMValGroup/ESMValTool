@@ -79,21 +79,6 @@ regions: &regions
   - "West&Central-Europe"
   - "Western-Africa"
 
-datasets:
-  # Dataset to be benchmarked
-  - dataset: DUMMY-MODEL
-    drs_specs: MIP-DRS7
-    project: CMIP7
-    exp: historical
-    ensemble: r1i1p1f2
-    grid: g999
-    activity: CMIP
-    institute: MOHC
-    mip: atmos
-    frequency: mon
-    region: glb
-
-
 preprocessors:
   pp_abs:
     regrid:
@@ -182,8 +167,11 @@ diagnostics:
         end_year: 2021
         preprocessor: pp
         mip: Amon
-        branding_suffix: tavg-h2m-hxy-u
         additional_datasets:
+          - &cmip7_model {dataset: ACCESS-ESM1-6, project: CMIP7,
+                          exp: historical, ensemble: r1i1p1f1, grid: g115,
+                          activity: CMIP, institute: ACCESS-Consortium, mip: atmos,
+                          frequency: mon, region: glb, branding_suffix: tavg-h2m-hxy-u}
           - {dataset: HadCRUT5, project: OBS, type: ground, version: 5.0.1.0-analysis, tier: 2}
     scripts:
       figures: &figures
@@ -232,8 +220,8 @@ diagnostics:
     variables:
       pr:
         <<: *var_default
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: GPCP-V3.3, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures
@@ -242,8 +230,8 @@ diagnostics:
     variables:
       psl:
         <<: *var_default
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures
@@ -254,8 +242,8 @@ diagnostics:
         <<: *var_default
         short_name: hus
         preprocessor: pp_200
-        branding_suffix: tavg-p19-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures
@@ -266,8 +254,8 @@ diagnostics:
         <<: *var_default
         short_name: ua
         preprocessor: pp_200
-        branding_suffix: tavg-p19-hxy-air
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-air}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures
@@ -278,8 +266,8 @@ diagnostics:
       tas: &var_default_abs
         <<: *var_default
         preprocessor: pp_abs
-        branding_suffix: tavg-h2m-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model}
           - {dataset: HadCRUT5, project: OBS, type: ground, version: 5.0.1.0-analysis, tier: 2}
     scripts:
       figures: &figures_abs
@@ -297,8 +285,8 @@ diagnostics:
     variables:
       pr:
         <<: *var_default_abs
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: GPCP-V3.3, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures_abs
@@ -307,8 +295,8 @@ diagnostics:
     variables:
       psl:
         <<: *var_default_abs
-        branding_suffix: tavg-u-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, branding_suffix: tavg-u-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures_abs
@@ -319,8 +307,8 @@ diagnostics:
         <<: *var_default_abs
         short_name: hus
         preprocessor: pp_abs_200
-        branding_suffix: tavg-p19-hxy-u
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-u}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures_abs
@@ -331,8 +319,8 @@ diagnostics:
         <<: *var_default_abs
         short_name: ua
         preprocessor: pp_abs_200
-        branding_suffix: tavg-p19-hxy-air
         additional_datasets:
+          - {<<: *cmip7_model, grid: g110, branding_suffix: tavg-p19-hxy-air}
           - {dataset: ERA-5, project: obs4MIPs, tier: 1}
     scripts:
       figures: *figures_abs
