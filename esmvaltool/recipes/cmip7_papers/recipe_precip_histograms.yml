@@ -9,7 +9,7 @@ documentation:
 
 
 datasets:
-  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1985, end_year: 2025}
+#  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1985, end_year: 2019}
 #  - {dataset: ERA5, project: native6, type: reanaly, version: v1, tier: 3, frequency: 1hr, alias: 'ERA5'}
 #  - {dataset: ICON-XPP, project: ICON, exp: tvp1802_001, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
 #  - {dataset: ICON-XPP, project: ICON, exp: historical-202510p1, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
@@ -64,12 +64,22 @@ preprocessors:
 
   pp_perc80:
     custom_order: true
+    convert_units:
+      units: mm day-1
+    mask_below_threshold:
+      threshold: 0.1
     climate_statistics:
       period: month
       operator: percentile
+      mdtol: 1.0
       percent: 80
+
+  pp_mmday:
+    custom_order: true
     convert_units:
-      units: mm hour-1
+      units: mm day-1
+    mask_below_threshold:
+      threshold: 0.1
 
 
 diagnostics:
@@ -156,13 +166,33 @@ diagnostics:
 #        xlabel: 'Daily mean precipitation rate [mm hr-1]'
 #        ylabel: 'Probability density'
 
-  precip_perc80_clim:
-    description: Calculate 80th percentile per month.
+#  precip_perc80_clim:
+#    description: Calculate 80th percentile per month.
+#    variables:
+#      pr:
+#        preprocessor: pp_perc80
+#        mip: day
+##        timerange: '1985/2021'
+#        timerange: '2020/2021'
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#    scripts: null
+
+  precip_perc80_events:
+    description: Identify rain events exceeding the climatological monthly 80th percentile.
     variables:
       pr:
-        preprocessor: pp_perc80
         mip: day
-        timerange: '1985/2021'
+        preprocessor: pp_mmday
+#        timerange: '1985/2021'
+        timerange: '2020/2021'
         supplementary_variables:
           - short_name: areacella
             skip: true
@@ -172,4 +202,7 @@ diagnostics:
             skip: true
           - short_name: sftof
             skip: true
-    scripts: null
+    scripts:
+      events:
+        script: extreme_precip.py
+        percentile: 80
