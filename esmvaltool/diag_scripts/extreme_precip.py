@@ -146,8 +146,11 @@ def main(cfg: dict[str, Any]) -> None:
     )
 
     for dataset, metadata in input_data.items():
-        filename = metadata[0]["filename"]
-        var_name = metadata[0]["short_name"]
+        filename = metadata[0].get("filename", "")
+        var_name = metadata[0].get("short_name", "")
+        project = metadata[0].get("project", "")
+        exp = metadata[0].get("exp", "")
+        ensemble = metadata[0].get("ensemble", "")
 
         logger.info("Processing %s (%s)", dataset, var_name)
 
@@ -185,7 +188,10 @@ def main(cfg: dict[str, Any]) -> None:
 
         # Save masked daily time series and monthly thresholds
         # use netCDF compression and chunking matching dask chunking
-        output_file = output_dir / f"{dataset}_precipitation_p{percentile}.nc"
+        output_file = (
+            output_dir
+            / f"{project}_{dataset}_{exp}_{ensemble}_{var_name}_p{percentile}.nc"
+        )
 
         iris.save(
             CubeList(
