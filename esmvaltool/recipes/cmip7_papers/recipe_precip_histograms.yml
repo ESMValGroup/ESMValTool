@@ -13,8 +13,8 @@ datasets:
 #  - {dataset: ERA5, project: native6, type: reanaly, version: v1, tier: 3, frequency: 1hr, alias: 'ERA5'}
 #  - {dataset: ICON-XPP, project: ICON, exp: tvp1802_001, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
 #  - {dataset: ICON-XPP, project: ICON, exp: historical-202510p1, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
-###  - {project: CMIP7, dataset: '*', exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
-  - {project: CMIP7, dataset: ACCESS-ESM1-6, exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+  - {project: CMIP7, dataset: '*', exp: historical, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+###  - {project: CMIP7, dataset: ACCESS-ESM1-6, exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
 #  - {project: CMIP7, dataset: UKCM2-0-LL, exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
 
 
@@ -79,7 +79,7 @@ preprocessors:
     convert_units:
       units: mm day-1
     mask_below_threshold:
-      threshold: 0.1
+      threshold: 0.0
 
 
 diagnostics:
@@ -185,14 +185,14 @@ diagnostics:
 #            skip: true
 #    scripts: null
 
-  precip_perc80_events:
+  precip_perc95_events:
     description: Identify rain events exceeding the climatological monthly 80th percentile.
     variables:
       pr:
         mip: day
         preprocessor: pp_mmday
-#        timerange: '1985/2021'
-        timerange: '2020/2021'
+        timerange: '1991/2021'
+#        timerange: '2020/2021'
         supplementary_variables:
           - short_name: areacella
             skip: true
@@ -205,4 +205,4 @@ diagnostics:
     scripts:
       events:
         script: extreme_precip.py
-        percentile: 80
+        percentile: 95

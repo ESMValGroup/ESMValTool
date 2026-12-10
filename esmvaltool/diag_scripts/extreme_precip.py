@@ -151,6 +151,8 @@ def main(cfg: dict[str, Any]) -> None:
         project = metadata[0].get("project", "")
         exp = metadata[0].get("exp", "")
         ensemble = metadata[0].get("ensemble", "")
+        startyear = metadata[0].get("start_year", 0)
+        endyear = metadata[0].get("end_year", 0)
 
         logger.info("Processing %s (%s)", dataset, var_name)
 
@@ -190,7 +192,7 @@ def main(cfg: dict[str, Any]) -> None:
         # use netCDF compression and chunking matching dask chunking
         output_file = (
             output_dir
-            / f"{project}_{dataset}_{exp}_{ensemble}_{var_name}_p{percentile}.nc"
+            / f"{project}_{dataset}_{exp}_{ensemble}_{var_name}_p{percentile}_{startyear}-{endyear}.nc"
         )
 
         iris.save(
