@@ -53,7 +53,7 @@ cmip6_15: &cmip6_warming_level_15
 #  - {project: CMIP6, dataset: 'FIO-ESM-2-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2012/2021'} #2017
   - {project: CMIP6, dataset: 'HadGEM3-GC31-LL', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: CMIP, mip: day, timerange: '2016/2025'} #2021
   - {project: CMIP6, dataset: 'HadGEM3-GC31-MM', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: CMIP, mip: day, timerange: '2024/2033'} #2029
-  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2046/2055'} #2051
+#  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2046/2055'} #2051
   - {project: CMIP6, dataset: 'INM-CM5-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2032/2041'} #2037
   - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2008/2017'} #2013
   - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2009/2018'} #2014
@@ -127,14 +127,14 @@ diagnostics:
             skip: true
           - short_name: sftof
             skip: true
-      cdd24:
-        <<: *varsettings
-      cdd26:
-        <<: *varsettings
-      cdd28:
-        <<: *varsettings
-      cdd30:
-        <<: *varsettings
+#      cdd24:
+#        <<: *varsettings
+#      cdd26:
+#        <<: *varsettings
+#      cdd28:
+#        <<: *varsettings
+#      cdd30:
+#        <<: *varsettings
     additional_datasets: *cmip6_warming_level_15
     scripts: null
 
