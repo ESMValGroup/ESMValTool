@@ -29,7 +29,6 @@ jobs:
           - ubuntu-latest
           - macos-latest
         environment:
-          - test-py312
           - test-py313
           - test-py314
           - test-py315
