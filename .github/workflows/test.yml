@@ -48,6 +48,7 @@ jobs:
       - name: Check dependencies are compatible
         run: pip check
       - name: Check code quality
+        if: matrix.environment == 'esmvaltool-base-dev'
         run: pre-commit run -a
       - name: Run tests
         if: matrix.environment != 'esmvaltool-base-dev'
