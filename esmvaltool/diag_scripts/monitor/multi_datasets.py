@@ -1767,8 +1767,13 @@ class MultiDatasets(MonitorBase):
         # Introduce hatching for non-significant areas
         if cube.ancillary_variables("p-value"):
             hatching_cube = cube.copy(
-                da.where(cube.ancillary_variables("p-value")[0].lazy_data() <=
-                         siglvl, 1, 0))
+                da.where(
+                    cube.ancillary_variables("p-value")[0].lazy_data()
+                    <= siglvl,
+                    1,
+                    0,
+                )
+            )
             # apply hatching to non-significant point (mask = 0)
             hatching_plot_kwargs = {
                 "axes": axes,
@@ -1779,15 +1784,17 @@ class MultiDatasets(MonitorBase):
             # add text to display significance level or confidence level
             x_pos = 1
             y_pos = 1
-            axes.text(x_pos, y_pos, f"{float(siglvl)*100.}% sig. level",
-                      horizontalalignment="right",
-                      verticalalignment="bottom",
-                      transform=axes.transAxes,
-                      fontsize=9)
+            axes.text(
+                x_pos,
+                y_pos,
+                f"{float(siglvl) * 100.0}% sig. level",
+                horizontalalignment="right",
+                verticalalignment="bottom",
+                transform=axes.transAxes,
+                fontsize=9,
+            )
 
-            _ = self._plot_2d(plot_type,
-                              hatching_cube,
-                              **hatching_plot_kwargs)
+            _ = self._plot_2d(plot_type, hatching_cube, **hatching_plot_kwargs)
 
         # Customize plot with user-defined settings
         self._customize_plot(plot_type, axes, dataset)
