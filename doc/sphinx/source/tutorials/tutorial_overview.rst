@@ -70,11 +70,6 @@ Main things you need to know before starting this course
     * `ESMValCore Source code <https://github.com/ESMValGroup/ESMValCore>`_
     * `ESMValTool Citation info <https://esmvaltool.org/references/>`_
 
-How to cite the tutorial
-------------------------
-
-Please use citation information available at
-https://doi.org/10.5281/zenodo.3974591.
 
 Schedule
 --------
@@ -104,7 +99,6 @@ Schedule
 ||       ||                                  || Where can I get help?                                       |
 ||       ||                                  || What if I find a bug?                                       |
 ||       ||                                  || Where can I find more information about ESMValtool?         |
-||       ||                                  || How can I cite ESMValtool?                                  |
 +--------+-----------------------------------+--------------------------------------------------------------+
 
 

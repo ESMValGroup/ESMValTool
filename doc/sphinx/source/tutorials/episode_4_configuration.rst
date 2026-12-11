@@ -267,11 +267,14 @@ copy the appropriate configuration file by running
 
    esmvaltool config copy data-intake-esgf.yml
 
-Additionally, it is necessary to configure
+Additionally, it is necessary to Configure
 `intake-esgf <https://intake-esgf.readthedocs.io/en/latest/configure>`_.
-For this you need to copy the file ``conf.yaml`` (see below) into the directory ``~/.config/intake-esgf`` and
-update the ``local_cache`` and ``esg_dataroot`` with your desired download directory in this intake-esgf
-configuration file. The updated file should look like this:
+For this you need to add the file ``conf.yaml`` into the directory
+``~/.config/intake-esgf``. You can copy the recent file at the
+`intake-esgf documentation <https://intake-esgf.readthedocs.io/en/latest/configure>`_
+or you just create the file as displayed below. Then update the
+``local_cache`` and ``esg_dataroot`` by adding your desired download directory
+in this intake-esgf configuration file.
 
 .. dropdown:: conf.yaml
       :color: secondary
@@ -279,42 +282,14 @@ configuration file. The updated file should look like this:
 
       .. code-block:: yaml
 
-         additional_df_cols: []
-         break_on_error: true
-         confirm_download: false
-         default_open_kwargs:
-           chunks: auto
-           compat: override
-           coords: minimal
-           data_vars: minimal
-         default_project: CMIP7
-         download_db: ~/.config/intake-esgf/download.db
          esg_dataroot:
+         - <download_directory>
          - /p/css03/esgf_publish
          - /eagle/projects/ESGF2/esg_dataroot
          - /global/cfs/projectdirs/m3522/cmip6/
          - /glade/campaign/collections/cmip.mirror
-         globus_indices:
-           ESGF2-US-1.5-Catalog: true
          local_cache:
-         - ~/.esgf/
-         logfile: ~/.config/intake-esgf/esgf.log
-         num_threads: 6
-         print_log_on_error: false
-         requests_cache:
-           cache_name: intake-esgf/requests-cache.sqlite
-           expire_after: 3600
-           use_cache_dir: true
-         slow_download_threshold: 0.5
-         solr_indices:
-           esg-dn1.nsc.liu.se: false
-           esgf-data.dkrz.de: false
-           esgf-node.ipsl.upmc.fr: false
-           esgf.ceda.ac.uk: false
-           esgf.nci.org.au: false
-         stac_indices:
-           discovery.east.esgf.io: true
-           discovery.west.esgf.io: true
+         - <download_directory>
 
 
 .. admonition:: Set the correct rootpaths
