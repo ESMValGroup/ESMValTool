@@ -11,6 +11,7 @@ permissions: {}
 
 # runs on a push on main and at the end of every day
 on:
+  pull_request:  # temporary, to test the CI fix in this PR
   push:
     branches:
       - main
