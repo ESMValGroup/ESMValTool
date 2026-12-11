@@ -13,11 +13,6 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
-# Required shell entrypoint to have properly configured bash shell
-defaults:
-  run:
-    shell: pixi run bash -e {0}
-
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -35,6 +30,11 @@ jobs:
           - test-py315
           - esmvaltool-base-dev
     name: ${{ matrix.os }} ${{ matrix.environment }}
+    # Run all steps in the environment installed by setup-pixi, without
+    # updating the lock file
+    defaults:
+      run:
+        shell: pixi run --frozen -e ${{ matrix.environment }} bash -e {0}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
