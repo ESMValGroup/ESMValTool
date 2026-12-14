@@ -1763,7 +1763,7 @@ class MultiDatasets(MonitorBase):
 
         # Introduce hatching for non-significant areas
         if cube.ancillary_variables("p-value"):
-            siglvl = self.plots[plot_type["siglvl"]]
+            siglvl = self.plots[plot_type]["siglvl"]
             hatching_cube = cube.copy(
                 da.where(
                     cube.ancillary_variables("p-value")[0].lazy_data()
