@@ -178,7 +178,12 @@ html_theme_options = {
     },
     "navbar_center": ["cross_proj_navbar"],
     "search_bar_text": "Search ESMValTool docs... (Also try search in ESMValCore docs)",
-    "secondary_sidebar_items": ["page-toc", "sourcelink", "contribute", "support"],
+    "secondary_sidebar_items": [
+        "page-toc",
+        "sourcelink",
+        "contribute",
+        "support",
+    ],
     "use_edit_page_button": True,
 }
 # Add any paths that contain custom themes here, relative to this directory.
@@ -224,7 +229,7 @@ html_js_files = []
 # html_use_smartypants = True
 
 # Custom sidebar templates, maps document names to template names.
-html_sidebars = {"**": ["sidebar_nav_lv1", "sidebar-ethical-ads"]}
+html_sidebars = {"**": ["sidebar_nav_lv1"]}
 
 # Additional templates that should be rendered to pages, maps page names to
 # template names.

@@ -4,6 +4,7 @@ The ESMValCore links in the diagram point to the docs of the ESMValCore release
 that matches the ESMValTool ``release`` set in ``conf.py`` (the two projects
 share version numbers), e.g. ``.../ESMValCore/en/v2.15.0/``.
 """
+
 from pathlib import Path
 from string import Template
 
