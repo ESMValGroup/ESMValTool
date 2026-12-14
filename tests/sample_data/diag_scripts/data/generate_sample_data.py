@@ -5,7 +5,7 @@ from pathlib import Path
 
 import iris
 import numpy as np
-from iris.coords import DimCoord
+from iris.coords import AncillaryVariable, DimCoord
 from iris.cube import Cube
 
 iris.FUTURE.save_split_attrs = True
@@ -43,11 +43,20 @@ def save_cube(
     var_name: str,
     coords: list[DimCoord],
     cube_data: list | np.ndarray,
+    ancillary_variables_and_dims: list[
+        tuple[AncillaryVariable, int | tuple[int, ...]]
+    ]
+    | None = None,
 ) -> None:
     """Save cube."""
     dim_coord_spec = [(c, i) for (i, c) in enumerate(coords)]
     kwargs = VAR_METADATA[var_name]
-    cube = Cube(data(cube_data), dim_coords_and_dims=dim_coord_spec, **kwargs)
+    cube = Cube(
+        data(cube_data),
+        dim_coords_and_dims=dim_coord_spec,
+        ancillary_variables_and_dims=ancillary_variables_and_dims,
+        **kwargs,
+    )
     path = ROOT / filename
     iris.save(cube, path)
     print("Saved", path)
@@ -108,6 +117,12 @@ def main() -> None:
         standard_name="time",
         long_name="time",
         units="days since 2000-01-01",
+    )
+    p_value = AncillaryVariable(
+        np.linspace(0.0, 1.0, 9, dtype=np.float32).reshape(3, 3),
+        long_name="p-value",
+        var_name="pvalue",
+        units="1",
     )
 
     # 0D
@@ -224,6 +239,13 @@ def main() -> None:
         "tas",
         [lat_coord, lon_coord],
         np.arange(9).reshape(3, 3) * -1,
+    )
+    save_cube(
+        "tas_amon_2d_lat_lon_3.nc",
+        "tas",
+        [lat_coord, lon_coord],
+        np.arange(9).reshape(3, 3),
+        ancillary_variables_and_dims=[(p_value, (0, 1))],
     )
 
     # 2D month_number/lat
