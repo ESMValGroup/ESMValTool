@@ -1794,7 +1794,7 @@ class MultiDatasets(MonitorBase):
                 fontsize=9,
             )
 
-            _ = self._plot_2d(plot_type, hatching_cube, **hatching_plot_kwargs)
+            self._plot_2d(plot_type, hatching_cube, **hatching_plot_kwargs)
 
         # Customize plot with user-defined settings
         self._customize_plot(plot_type, axes, dataset)
