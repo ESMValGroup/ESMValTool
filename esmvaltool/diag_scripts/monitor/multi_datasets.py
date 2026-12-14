@@ -503,6 +503,7 @@ class MultiDatasets(MonitorBase):
             "pyplot_kwargs": {},
             "rasterize": True,
             "show_stats": True,
+            "siglvl": 0.05,
             "time_format": None,
             "transpose_axes": False,
             "x_major_formatter": None,
@@ -1733,7 +1734,6 @@ class MultiDatasets(MonitorBase):
         axes: Axes,
         *,
         bias: bool = False,
-        siglvl: float = 0.05,
         **additional_plot_kwargs: Any,
     ) -> Any:
         """Plot 2D data."""
@@ -1766,6 +1766,7 @@ class MultiDatasets(MonitorBase):
 
         # Introduce hatching for non-significant areas
         if cube.ancillary_variables("p-value"):
+            siglvl = self.plots[plot_type["siglvl"]]
             hatching_cube = cube.copy(
                 da.where(
                     cube.ancillary_variables("p-value")[0].lazy_data()
