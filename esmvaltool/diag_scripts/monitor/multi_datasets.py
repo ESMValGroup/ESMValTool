@@ -315,7 +315,7 @@ rasterize: bool, optional (default: False)
     is only relevant for vector graphics (e.g., ``output_file_type: 'pdf'``).
 show_stats: bool, optional (default: True)
     Show basic statistics on the plots.
-siglvl: float, optional (default: 0.05)
+significance_level: float, optional (default: 0.05)
     Sinificance level used together with the t-test preprocessor. Pixels with
     p-value above this threshold are masked as non-significant (stippled).
     Lower values increase confidence of significant areas.
@@ -503,7 +503,7 @@ class MultiDatasets(MonitorBase):
             "pyplot_kwargs": {},
             "rasterize": True,
             "show_stats": True,
-            "siglvl": 0.05,
+            "significance_level": 0.05,
             "time_format": None,
             "transpose_axes": False,
             "x_major_formatter": None,
@@ -1763,11 +1763,11 @@ class MultiDatasets(MonitorBase):
 
         # Introduce hatching for non-significant areas
         if cube.ancillary_variables("p-value"):
-            siglvl = self.plots[plot_type]["siglvl"]
+            significance_level = self.plots[plot_type]["significance_level"]
             hatching_cube = cube.copy(
                 da.where(
                     cube.ancillary_variables("p-value")[0].lazy_data()
-                    <= siglvl,
+                    <= significance_level,
                     1,
                     0,
                 ),
@@ -1785,7 +1785,7 @@ class MultiDatasets(MonitorBase):
             axes.text(
                 x_pos,
                 y_pos,
-                f"{float(siglvl) * 100.0}% sig. level",
+                f"{float(significance_level) * 100.0}% significance level",
                 horizontalalignment="right",
                 verticalalignment="bottom",
                 transform=axes.transAxes,
