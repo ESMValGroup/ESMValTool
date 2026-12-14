@@ -1770,7 +1770,7 @@ class MultiDatasets(MonitorBase):
                     <= siglvl,
                     1,
                     0,
-                )
+                ),
             )
             # apply hatching to non-significant point (mask = 0)
             hatching_plot_kwargs = {
