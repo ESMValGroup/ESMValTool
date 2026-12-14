@@ -55,6 +55,7 @@ extensions = [
     "autodocsumm",
     "sphinx_design",
     "sphinx_llm.txt",
+    "esmval_docschema",
 ]
 
 # The markdown builder used by sphinx_llm does not support these node types,
