@@ -1785,7 +1785,7 @@ class MultiDatasets(MonitorBase):
             axes.text(
                 x_pos,
                 y_pos,
-                f"{float(significance_level) * 100.0}% significance level",
+                f"α = {float(significance_level)}",  # noqa: RUF001
                 horizontalalignment="right",
                 verticalalignment="bottom",
                 transform=axes.transAxes,
