@@ -450,6 +450,13 @@ map_pcolormesh:
             vmin: -12
             vmax: 1
         show_stats: false
+map_p_value:
+  input_data: [tas_amon_2d_lat_lon_3.nc]
+  expected_pngs: [map_tas_tas_amon_2d_lat_lon_3_Amon.png]
+  settings:
+    plots:
+      map:
+        significance_level: 0.5
 
 # timeseries
 timeseries_year_format:

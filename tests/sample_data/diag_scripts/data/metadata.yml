@@ -224,6 +224,10 @@
 : <<: *tas_Amon_CMIP5_historical_2
   alias: tas_amon_2d_lat_lon_2_alias
   dataset: tas_amon_2d_lat_lon_2
+? tas_amon_2d_lat_lon_3.nc
+: <<: *tas_Amon_CMIP5_historical_0
+  alias: tas_amon_2d_lat_lon_3_alias
+  dataset: tas_amon_2d_lat_lon_3
 
 ? tas_amon_2d_month_number_lat_0.nc
 : <<: *tas_Amon_CMIP5_historical_0
