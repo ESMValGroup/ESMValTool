@@ -288,6 +288,7 @@ test-py315 = { features = ["py315", "esmvalcore", "all", "test"], solve-group = 
 
 # Tools for running the tests.
 [tool.pixi.feature.test.dependencies]
+"pip" = "*"
 "pytest" = ">=6.0.0"
 "pytest-cov" = ">=2.10.1"
 "pytest-env" = "*"

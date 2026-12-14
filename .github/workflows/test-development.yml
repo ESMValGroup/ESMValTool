@@ -17,10 +17,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
-# Required shell entrypoint to have properly configured bash shell
+# Run all steps in the environment installed by setup-pixi, without updating
+# the lock file
 defaults:
   run:
-    shell: pixi run bash -e {0}
+    shell: pixi run --frozen -e esmvalcore-dev bash -e {0}
 
 jobs:
   linux:
