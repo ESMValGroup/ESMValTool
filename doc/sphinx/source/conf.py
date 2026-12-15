@@ -456,7 +456,7 @@ intersphinx_mapping = {
     "cartopy": ("https://cartopy.readthedocs.io/latest/", None),
     "cf_units": ("https://cf-units.readthedocs.io/en/latest/", None),
     "esmvalcore": (
-        "https://docs.esmvaltool.org/projects/ESMValCore/en/latest/",
+        f"https://docs.esmvaltool.org/projects/ESMValCore/en/{release}/",
         None,
     ),
     "iris": ("https://scitools-iris.readthedocs.io/en/latest/", None),
