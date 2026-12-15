@@ -1,15 +1,15 @@
 ---
 # Filename (will be extended by variable name)
-filename: 'nbetEXToc_v2025.flux.nc'
+filename: 'nbetEXToc_v2026.flux.nc'
 
 attributes:
   dataset_id: CarboScope
-  version: 'v2025'
+  version: 'v2026'
   tier: 2
   type: reanaly
   project_id: OBS6
-  source: 'https://www.bgc-jena.mpg.de/CarboScope/?file=nbetEXToc_v2025.flux.nc'
-  reference: 'carboscope2025'
+  source: 'https://www.bgc-jena.mpg.de/CarboScope/?file=nbetEXToc_v2026.flux.nc'
+  reference: 'carboscope2026'
   comment: ''
 
 # Variables to cmorize

@@ -41,6 +41,6 @@ def download_dataset(
 
     downloader.download_file(
         "https://www.bgc-jena.mpg.de/CarboScope/s/INVERSION/OUTPUT/"
-        "nbetEXToc_v2025/nbetEXToc_v2025.flux.nc",
+        "nbetEXToc_v2026/nbetEXToc_v2026.flux.nc",
         [],
     )

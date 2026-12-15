@@ -8,14 +8,17 @@ Source
         https://www.bgc-jena.mpg.de/CarboScope/?ID=sEXTocNEET_v2020
     v2025:
         https://www.bgc-jena.mpg.de/CarboScope/?file=nbetEXToc_v2025.flux.nc
+    v2026:
+        https://www.bgc-jena.mpg.de/CarboScope/?file=nbetEXToc_v2026.flux.nc
 
 Last access
-    20260716
+    20261215
 
 Download and processing instructions
     Download the file corresponding to the version you require:
     v2020: 'sEXTocNEET_v2020_daily.nc.gz'.
     v2025: nbetEXToc_v2025.flux.nc
+    v2026: nbetEXToc_v2026.flux.nc
 
 """
 
