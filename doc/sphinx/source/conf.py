@@ -103,7 +103,7 @@ copyright = "{0}, ESMValTool Development Team".format(datetime.now().year)
 # built documents.
 #
 # The short X.Y version.
-version = ".".join(__version__.split(".")[0:2])
+version = ".".join(__version__.split(".")[0:1])
 # The full version, including alpha/beta/rc tags.
 release = __version__
 
@@ -451,12 +451,20 @@ epub_exclude_files = ["search.html"]
 
 numfig = True
 
+from packaging.version import Version
+doc_version = "latest"
+try: 
+    version_str = Version(release)
+    if not version_str.is_devrelease or version_str.local is None:
+        doc_version = f"v{version_str.public}"
+except:
+    pass
 # Configuration for intersphinx
 intersphinx_mapping = {
     "cartopy": ("https://cartopy.readthedocs.io/latest/", None),
     "cf_units": ("https://cf-units.readthedocs.io/en/latest/", None),
     "esmvalcore": (
-        f"https://docs.esmvaltool.org/projects/ESMValCore/en/v{version}.0/",
+        f"https://docs.esmvaltool.org/projects/ESMValCore/en/{doc_version}/",
         None,
     ),
     "iris": ("https://scitools-iris.readthedocs.io/en/latest/", None),

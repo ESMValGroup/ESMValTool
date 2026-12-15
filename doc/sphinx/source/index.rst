@@ -23,7 +23,7 @@ Basic documentation schema
 --------------------------
 This gives a brief idea of topics in each of the packages to help find information. As ESMValTool encompasses ESMValCore there will be some overlap between them.
 The documentation navigation to the left provides more detailed information about ESMValTool.
-`ESMValCore documentation <https://docs.esmvaltool.org/projects/ESMValCore/en/latest/index.html>`_ is also available. ESMValCore can be used without ESMValTool such as in Jupyter
+:doc:`ESMValCore documentation <esmvalcore:index>` is also available. ESMValCore can be used without ESMValTool such as in Jupyter
 notebooks.
 
 .. raw:: html
