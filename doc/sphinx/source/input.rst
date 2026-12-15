@@ -21,7 +21,9 @@ as used in the various
 
 .. note::
 
-    CORDEX support is available for selected domains and variables.
+    CORDEX support is `in progress <https://github.com/orgs/ESMValGroup/projects/33>`_:
+    many preprocessor functions are available for use with CORDEX data, but not
+    all of them work with the CORDEX grids yet.
     An example workflow for CORDEX-CMIP5 EUR-11 models is described in the
     :ref:`perfmetrics documentation <nml_perfmetrics>`.
     Contributions improving CORDEX data handling and coverage are welcome.
@@ -216,10 +218,26 @@ The output file names follow the convention:
 
     [project]_[dataset]_[type]_[version]_[mip]_[short_name]_YYYYMM_YYYYMM.nc
 
-where ``project`` may be OBS (CMIP5 format) or OBS6 (CMIP6 format), ``type``
-may be ``sat`` (satellite data), ``reanaly`` (reanalysis data),
-``ground`` (ground observations), ``clim`` (derived climatologies),
-``campaign`` (aircraft campaign).
+where ``project`` may be OBS (CMIP5 format) or OBS6 (CMIP6 format), and
+``type`` is one of the values in the table below.
+
+.. _observation_types:
+
+.. list-table:: Types of observational datasets
+   :header-rows: 1
+
+   * - Type
+     - Description
+   * - ``sat``
+     - Satellite data
+   * - ``reanaly``
+     - Reanalysis data
+   * - ``ground``
+     - Ground observations
+   * - ``clim``
+     - Derived climatologies
+   * - ``campaign``
+     - Aircraft campaign
 
 At the moment, ``esmvaltool data format`` supports Python and NCL scripts.
 
@@ -358,6 +376,8 @@ A list of the datasets for which a CMORizers is available is provided in the fol
 | GISTEMP                                | tasa (Amon)                                                                                          |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | GLODAP                                 | dissic, ph, talk (Oyr)                                                                               |   2  | Python          |
++----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
+| GLORYS12V1                             | uo, vo, thetao, so, zos, tob (Omon), siconc, sithick, siu, siv (SImon), thkcello (Ofx)               |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
 | GLWD                                   | wetlandFrac (Emon)                                                                                   |   2  | Python          |
 +----------------------------------------+------------------------------------------------------------------------------------------------------+------+-----------------+
