@@ -103,7 +103,7 @@ copyright = "{0}, ESMValTool Development Team".format(datetime.now().year)
 # built documents.
 #
 # The short X.Y version.
-version = ".".join(__version__.split(".")[0:1])
+version = ".".join(__version__.split(".")[0:2])
 # The full version, including alpha/beta/rc tags.
 release = __version__
 
@@ -456,7 +456,7 @@ intersphinx_mapping = {
     "cartopy": ("https://cartopy.readthedocs.io/latest/", None),
     "cf_units": ("https://cf-units.readthedocs.io/en/latest/", None),
     "esmvalcore": (
-        f"https://docs.esmvaltool.org/projects/ESMValCore/en/{release}/",
+        f"https://docs.esmvaltool.org/projects/ESMValCore/en/v{version}.0/",
         None,
     ),
     "iris": ("https://scitools-iris.readthedocs.io/en/latest/", None),
