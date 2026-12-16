@@ -1,4 +1,4 @@
-"""Script to download Scripps-CO2-KUM."""
+"""Script to download CarboScope."""
 
 import logging
 
