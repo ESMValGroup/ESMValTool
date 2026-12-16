@@ -56,7 +56,7 @@ diagnostics:
         mip: Omon
     additional_datasets:
       - {dataset: CarboScope, project: OBS6, tier: 2, type: reanaly,
-         version: v2026, start_year: 1957, end_year: 2025}
+         version: v2026, start_year: 1954, end_year: 2025}
     scripts: null
 
   CERES-EBAF:
