@@ -33,8 +33,8 @@ diagnostics:
     variables:
       rlnst: &spatial_mean_cmip5_r1i1p1_amon_t2ms
         preprocessor: spatial_mean
-        project: CMIP5
-        ensemble: r1i1p1
+        project: CMIP6
+        ensemble: r1i1p1f1
         mip: Amon
         derive: true
         force_derivation: false
@@ -46,9 +46,9 @@ diagnostics:
         <<: *spatial_mean_cmip5_r1i1p1_amon_t2ms
         derive: false
     additional_datasets:
-      - {dataset: GFDL-CM3, exp: piControl, start_year: 1, end_year: 1}
-      - {dataset: GFDL-CM3, exp: rcp85, start_year: 2091, end_year: 2091}
-      - {dataset: GFDL-CM3, exp: abrupt4xCO2, start_year: 141, end_year: 141}
+      - {dataset: GFDL-ESM4, exp: piControl, grid: gr1, start_year: 151, end_year: 151}
+      - {dataset: GFDL-ESM4, exp: ssp245, grid: gr1, start_year: 2091, end_year: 2091}
+      - {dataset: GFDL-ESM4, exp: abrupt-4xCO2, grid: gr1, start_year: 141, end_year: 141}
 
     scripts:
       deangelisf1b:
