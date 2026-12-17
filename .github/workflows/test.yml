@@ -13,11 +13,6 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
-# Required shell entrypoint to have properly configured bash shell
-defaults:
-  run:
-    shell: pixi run bash -e {0}
-
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -32,20 +27,27 @@ jobs:
           - test-py312
           - test-py313
           - test-py314
+          - test-py315
           - esmvaltool-base-dev
     name: ${{ matrix.os }} ${{ matrix.environment }}
+    # Run all steps in the environment installed by setup-pixi, without
+    # updating the lock file
+    defaults:
+      run:
+        shell: pixi run --frozen -e ${{ matrix.environment }} bash -e {0}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: prefix-dev/setup-pixi@d3f436a425481402e6a95a1d1fc10331c708cd9e # v0.10.2
+      - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
           frozen: true
           environments: ${{ matrix.environment }}
       - name: Check dependencies are compatible
         run: pip check
       - name: Check code quality
+        if: matrix.environment == 'esmvaltool-base-dev'
         run: pre-commit run -a
       - name: Run tests
         if: matrix.environment != 'esmvaltool-base-dev'
@@ -59,7 +61,7 @@ jobs:
           --ignore=tests/unit/cmorizers/test_cmorization_interface.py
       - name: Upload artifacts
         if: ${{ always() }} # upload artifacts even if fail
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Test_reports_${{ matrix.os }}_${{ matrix.environment }}
           path: test-reports
