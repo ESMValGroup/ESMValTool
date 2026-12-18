@@ -78,31 +78,14 @@ diagnostics:
       tas_anomaly:
         short_name: tas
         branding_suffix: tavg-h2m-hxy-u
-        mip: atmos
+        mip: mon
         preprocessor: calculate_anomalies
     scripts:
       gwl_exceedance_calculation:
         <<: *gwl_exceedance_script
     additional_datasets: &gwl_datasets
-    - dataset: DUMMY-MODEL
-      drs_specs: MIP-DRS7
-      project: CMIP7
-      exp: [historical, scen7-l]
-      ensemble: r1i1p1f3
-      grid: g999
-      activity: [CMIP,ScenarioMIP]
-      institute: MOHC
-      mip: atmos
-      frequency: mon
-      region: glb
-
-      #- dataset: DUMMY-MODEL, project: CMIP6, exp: [historical, ssp126], grid: gn, ensemble: r1i1p1f1}
-      #- {project: CMIP6, dataset: CanESM5, ensemble: r1i1p1f1, exp: [historical, ssp126], grid: gn}
-      #- {dataset: CNRM-CM6-1, project: CMIP6, exp: [historical, ssp126], grid: gr, ensemble: r1i1p1f2}
-      #- {dataset: FGOALS-f3-L, project: CMIP6, exp: [historical, ssp126], grid: gr, ensemble: r1i1p1f1}
-      #- {dataset: MIROC6, project: CMIP6, exp: [historical, ssp126], grid: gn, ensemble: r1i1p1f1}
-      #- {project: CMIP6, dataset: UKESM1-0-LL, ensemble: r1i1p1f2, exp: [historical, ssp126], grid: gn}
-
+       - {project: CMIP7, drs_specs: MIP-DRS7, dataset: UKESM1-3-LL, activity: [CMIP, ScenarioMIP], exp: [esm-hist, esm-scen7-h], region: glb,  ensemble: r1i1p1f1, institute: UKNCSP, mip: atmos, frequency: mon, grid: g110}
+       - {project: CMIP7, drs_specs: MIP-DRS7, dataset: EC-Earth3-ESM-1-1, activity: [CMIP, ScenarioMIP], exp: [esm-hist, esm-scen7-h], region: glb, ensemble: r1i1p1f1, institute: EC-Earth-Consortium, mip: atmos, frequency: mon, grid: g114}
 
   gwl_mean_plots_tas:
     description: Plot multimodel mean and standard deviation for surface temperature at specific Global Warming Levels.
