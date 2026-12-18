@@ -14,7 +14,7 @@ CORE_DOCS = "https://docs.esmvaltool.org/projects/ESMValCore/en/"
 
 
 def core_docs_url(release):
-    """Base URL of the ESMValCore docs for a release; 'latest' for dev builds."""
+    """Base URL of the ESMValCore docs for a release; 'stable' for dev builds."""
     try:
         version = Version(release)
     except InvalidVersion:
