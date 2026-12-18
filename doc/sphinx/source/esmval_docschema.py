@@ -18,9 +18,9 @@ def core_docs_url(release):
     try:
         version = Version(release)
     except InvalidVersion:
-        return f"{CORE_DOCS}latest/"
+        return f"{CORE_DOCS}stable/"
     if version.is_devrelease or version.local is not None:
-        return f"{CORE_DOCS}latest/"
+        return f"{CORE_DOCS}stable/"
     return f"{CORE_DOCS}v{version.public}/"
 
 
@@ -28,7 +28,7 @@ def write_svg(app, exception):
     if exception is not None or app.builder.format != "html":
         return
     template = Path(app.confdir) / "figures" / "esmval_diagram.svg.in"
-    output = Path(app.outdir) / "_static" / "esmval_diagram.svg"
+    output = Path(app.outdir) / "esmval_diagram.svg"
     svg = Template(template.read_text(encoding="utf-8")).substitute(
         esmvalcore_url=core_docs_url(app.config.release)
     )

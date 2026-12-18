@@ -452,7 +452,7 @@ epub_exclude_files = ["search.html"]
 numfig = True
 
 from packaging.version import Version
-doc_version = "latest"
+doc_version = "stable"
 try: 
     version_str = Version(release)
     if not version_str.is_devrelease or version_str.local is None:
