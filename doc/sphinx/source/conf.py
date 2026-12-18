@@ -55,6 +55,7 @@ extensions = [
     "autodocsumm",
     "sphinx_design",
     "sphinx_llm.txt",
+    "esmval_docschema",
 ]
 
 # The markdown builder used by sphinx_llm does not support these node types,
@@ -177,7 +178,12 @@ html_theme_options = {
     },
     "navbar_center": ["cross_proj_navbar"],
     "search_bar_text": "Search ESMValTool docs... (Also try search in ESMValCore docs)",
-    "secondary_sidebar_items": ["page-toc", "sourcelink", "contribute", "support"],
+    "secondary_sidebar_items": [
+        "page-toc",
+        "sourcelink",
+        "contribute",
+        "support",
+    ],
     "use_edit_page_button": True,
 }
 # Add any paths that contain custom themes here, relative to this directory.
@@ -223,7 +229,7 @@ html_js_files = []
 # html_use_smartypants = True
 
 # Custom sidebar templates, maps document names to template names.
-html_sidebars = {"**": ["sidebar_nav_lv1", "sidebar-ethical-ads"]}
+html_sidebars = {"**": ["sidebar_nav_lv1"]}
 
 # Additional templates that should be rendered to pages, maps page names to
 # template names.
@@ -445,12 +451,20 @@ epub_exclude_files = ["search.html"]
 
 numfig = True
 
+from packaging.version import Version
+doc_version = "stable"
+try: 
+    version_str = Version(release)
+    if not version_str.is_devrelease or version_str.local is None:
+        doc_version = f"v{version_str.public}"
+except:
+    pass
 # Configuration for intersphinx
 intersphinx_mapping = {
     "cartopy": ("https://cartopy.readthedocs.io/latest/", None),
     "cf_units": ("https://cf-units.readthedocs.io/en/latest/", None),
     "esmvalcore": (
-        "https://docs.esmvaltool.org/projects/ESMValCore/en/latest/",
+        f"https://docs.esmvaltool.org/projects/ESMValCore/en/{doc_version}/",
         None,
     ),
     "iris": ("https://scitools-iris.readthedocs.io/en/latest/", None),
