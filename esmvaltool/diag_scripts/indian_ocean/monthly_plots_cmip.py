@@ -21,7 +21,25 @@ logging.basicConfig(
     handlers=[logging.StreamHandler()],
 )
 
-MIN_VALID_POINTS = 2  # Minimum number of valid points for interpolation
+N_MONTHS = 12
+
+
+def _monthly_values(cube, dataset):
+    """Return a 12-element array indexed by month (Jan=0), NaN if missing."""
+    values = np.ma.filled(np.ma.asarray(cube.data, dtype=float), np.nan)
+    values = values.squeeze()
+    months = cube.coord("month_number").points.astype(int)
+    if values.shape != months.shape:
+        logger.warning(
+            "Skipping %s: expected 1D monthly data, got shape %s.",
+            dataset,
+            values.shape,
+        )
+        return None
+
+    monthly = np.full(N_MONTHS, np.nan)
+    monthly[months - 1] = values
+    return monthly
 
 
 def _plot_monthly_series(
@@ -48,7 +66,11 @@ def _plot_monthly_series(
         "Dec",
     ]
     obs_datasets = {"ERA5", "NCEP", "HadISST", "EN4"}
-    common_x = np.arange(12)
+    common_x = np.arange(N_MONTHS)
+
+    if not series_items:
+        logger.warning("No monthly series for %s; not saved.", output_basename)
+        return
 
     plt.figure(figsize=(10, 5))
     highlight_colors = [
@@ -61,28 +83,13 @@ def _plot_monthly_series(
         "tab:gray",
     ]
     highlight_idx = 0
-    max_months = 12
     multimodel_profiles = []
 
     for item in series_items:
         dataset = item["dataset"]
-        x = item["x"]
         values = item["values"]
-        valid = np.isfinite(values)
-        if (
-            dataset not in obs_datasets 
-            and np.count_nonzero(valid) >= MIN_VALID_POINTS
-        ):
-            interp_vals = np.interp(
-                common_x,
-                x[valid],
-                values[valid],
-                left=np.nan,
-                right=np.nan,
-            )
-            multimodel_profiles.append(interp_vals)
-
-        max_months = max(max_months, values.shape[0])
+        if dataset not in obs_datasets:
+            multimodel_profiles.append(values)
 
         if dataset in obs_datasets:
             color = "black"
@@ -97,7 +104,7 @@ def _plot_monthly_series(
             continue
 
         plt.plot(
-            x,
+            common_x,
             values,
             label=dataset,
             color=color,
@@ -106,6 +113,7 @@ def _plot_monthly_series(
         )
 
     if multimodel_profiles:
+        # Statistics use only the models available in each month.
         profiles = np.asarray(multimodel_profiles, dtype=float)
         multimodel_median = np.nanmedian(profiles, axis=0)
         q1 = np.nanpercentile(profiles, 25, axis=0)
@@ -129,11 +137,8 @@ def _plot_monthly_series(
             linewidth=3,
         )
 
-    plt.xlim(-0.5, max_months - 0.5)
-    tick_labels = month_labels if max_months == len(month_labels) else [
-        str(i + 1) for i in range(max_months)
-    ]
-    plt.xticks(np.arange(max_months), tick_labels)
+    plt.xlim(-0.5, N_MONTHS - 0.5)
+    plt.xticks(common_x, month_labels)
     plt.xlabel("Month", fontsize=12)
     plt.ylabel(y_title, fontsize=12)
     plt.title(title, fontsize=14)
@@ -152,6 +157,7 @@ def _plot_monthly_series(
     logger.info("Monthly plot saved: %s", output_basename)
     plt.close()
 
+
 def plot_ts(cfg, plot_dict, title, y_title, output_basename):
     """
     Plot monthly values for all datasets in a single figure.
@@ -166,22 +172,11 @@ def plot_ts(cfg, plot_dict, title, y_title, output_basename):
         file = dict_info["filename"]
         input_filenames.update(file if isinstance(file, list) else [file])
 
-        values = np.asarray(cube.data, dtype=float).squeeze()
-        if values.ndim != 1:
-            logger.warning(
-                "Skipping %s: expected 1D monthly data, got shape %s.",
-                dataset,
-                values.shape,
-            )
+        values = _monthly_values(cube, dataset)
+        if values is None:
             continue
 
-        series_items.append(
-            {
-                "dataset": dataset,
-                "x": np.arange(values.shape[0]),
-                "values": values,
-            }
-        )
+        series_items.append({"dataset": dataset, "values": values})
 
     _plot_monthly_series(
         cfg,
@@ -228,25 +223,14 @@ def plot_ts_gradient(
             file_east if isinstance(file_east, list) else [file_east]
         )
 
-        values_west = np.asarray(cube_west.data, dtype=float).squeeze()
-        values_east = np.asarray(cube_east.data, dtype=float).squeeze()
-
-        if values_west.ndim != 1 or values_east.ndim != 1:
-            logger.warning(
-                "Skipping %s: expected 1D monthly data.",
-                dataset,
-            )
+        values_west = _monthly_values(cube_west, dataset)
+        values_east = _monthly_values(cube_east, dataset)
+        if values_west is None or values_east is None:
             continue
 
-        # Ensure same length, use shorter length
-        min_len = min(len(values_west), len(values_east))
-        values = values_west[:min_len] - values_east[:min_len]
+        # Both are month-indexed, so a month missing from either is a gap.
         series_items.append(
-            {
-                "dataset": dataset,
-                "x": np.arange(values.shape[0]),
-                "values": values,
-            }
+            {"dataset": dataset, "values": values_west - values_east}
         )
 
     _plot_monthly_series(

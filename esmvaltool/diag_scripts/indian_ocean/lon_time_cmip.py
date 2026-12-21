@@ -35,7 +35,7 @@ OBS_DATASETS = {"NCEP", "HadISST", "EN4"}
 
 def _replace_fill_values(cube, fill_value=1e20):
     """Replace values >= fill_value with NaN in a cube's data array."""
-    data = np.asarray(cube.data, dtype=float)
+    data = ma.filled(ma.asarray(cube.data, dtype=float), np.nan)
     data[data >= fill_value] = np.nan
     cube.data = ma.masked_invalid(data)
     return cube
@@ -75,7 +75,7 @@ def _collapse_latitude(cube, lat_band=None):
                     f"Could not extract latitude band ±{lat_band}"
                 )
                 return None
-        masked = ma.masked_invalid(np.asarray(cube.data, dtype=float))
+        masked = ma.masked_invalid(ma.asarray(cube.data, dtype=float))
         return cube.copy(data=masked).collapsed("latitude", iris.analysis.MEAN)
     except iris.exceptions.CoordinateNotFoundError:
         return cube
@@ -294,7 +294,7 @@ def _collect_highlight_biases(
 
 
 def _derive_lontime_limits(
-        variable, obs_data, mm_median_bias, highlight_biases):
+        variable, obs_data, mm_bias_data, highlight_biases):
     """Derive colour limits for the lon-time panels."""
     if variable == "tos":
         obs_limits = (25.0, 30.0)
@@ -303,8 +303,8 @@ def _derive_lontime_limits(
         obs_limits = (-vabs, vabs)
     else:
         obs_limits = (np.nanmin(obs_data), np.nanmax(obs_data))
-
-    max_bias = np.nanmax(np.abs(mm_median_bias))
+    
+    max_bias = np.nanmax(np.abs(mm_bias_data))
     for highlight_bias in highlight_biases.values():
         max_bias = max(max_bias, np.nanmax(np.abs(highlight_bias)))
 
@@ -312,7 +312,6 @@ def _derive_lontime_limits(
         obs_limits[0],
         obs_limits[1],
         round(max_bias, 1),
-        np.nanmax(np.abs(mm_median_bias)),
     )
 
 
@@ -519,12 +518,12 @@ def plot_lon_time_multimodel(
     except iris.exceptions.CoordinateNotFoundError:
         month_centres = np.arange(1, obs_data.shape[0] + 1)
 
-    obs_vmin, obs_vmax, derived_bias_vlim, derived_std_vmax = (
+    obs_vmin, obs_vmax, derived_bias_vlim = (
         _derive_lontime_limits(variable, obs_data, 
                                mm_median_bias, highlight_biases)
     )
     bias_vlim = bias_vlim if bias_vlim is not None else derived_bias_vlim*0.8
-    std_vmax = std_vmax if std_vmax is not None else derived_std_vmax*0.8
+    std_vmax = std_vmax if std_vmax is not None else np.nanmax(np.abs(mm_std))*0.8
 
     _render_lontime_panels(
         {

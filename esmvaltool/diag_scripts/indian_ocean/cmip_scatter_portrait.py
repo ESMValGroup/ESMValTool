@@ -1,3 +1,4 @@
+import csv
 import logging
 import os
 from pathlib import Path
@@ -41,6 +42,14 @@ OBS_ENTRIES = {
     "ocean": ["EN4", "SODA", "ORAS5"],
     "dmi": ["HadISST"],
 }
+
+BIAS_SCALING_DESCRIPTION = (
+    "For each diagnostic, each model's signed bias is divided by the mean "
+    "absolute bias (MAE) across available models. Zero means no bias; the "
+    "sign gives bias direction; an absolute value of 1 means the model's "
+    "bias magnitude equals the ensemble MAE. Values are relative to each "
+    "diagnostic's ensemble and do not retain the original physical magnitude."
+)
 
 # Diagnostic boxes as (lon_min, lon_max, lat_min, lat_max), matching the
 # extract_region settings in recipe_indian_ocean_cmip_evaluation.yml.
@@ -143,27 +152,32 @@ def build_bias_table(cfg, diagnostics):
         for j, metric in enumerate(metric_names):
             matrix[i, j] = model_vals.get(metric, np.nan)
 
-    # Scale each diagnostic's bias by its inter-model standard deviation.
-    # This is not a z-score: the ensemble mean is not removed, so zero still
-    # means agreement with the observations and the sign shows the bias
-    # direction. Columns become unitless and comparable.
+    # Normalize each diagnostic by its ensemble mean absolute bias. This
+    # retains the sign and assigns zero when every available model has zero
+    # bias.
     scaled_matrix = np.full_like(matrix, np.nan, dtype=float)
     for j in range(matrix.shape[1]):
         col = matrix[:, j]
         valid = np.isfinite(col)
-        if np.count_nonzero(valid) < 2:
-            scaled_matrix[valid, j] = 0.0
+        if not np.any(valid):
             continue
-        col_std = np.std(col[valid])
-        if col_std == 0:
+        col_mae = np.mean(np.abs(col[valid]))
+        if col_mae == 0:
             scaled_matrix[valid, j] = 0.0
         else:
-            scaled_matrix[valid, j] = col[valid] / col_std
+            scaled_matrix[valid, j] = col[valid] / col_mae
 
     # Save a plain-text table for easy downstream use.
     table_path = Path(cfg["work_dir"]) / "iod_bias_portrait_table.csv"
-    with table_path.open("w", encoding="utf-8") as handle:
-        handle.write("model," + ",".join(metric_names) + "\n")
+    with table_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        model_column = (
+            "model (values are signed bias / per-diagnostic mean absolute "
+            "bias (MAE); 0 = no bias; |value| = 1 equals MAE)"
+        )
+        header = [model_column]
+        header.extend(f"{metric} (bias / MAE)" for metric in metric_names)
+        writer.writerow(header)
         for i, model in enumerate(model_names):
             values = [
                 f"{scaled_matrix[i, j]:.6g}"
@@ -171,14 +185,14 @@ def build_bias_table(cfg, diagnostics):
                 else "nan"
                 for j in range(scaled_matrix.shape[1])
             ]
-            handle.write(model + "," + ",".join(values) + "\n")
+            writer.writerow([model, *values])
 
     # Save scaled bias matrix as a cube.
     bias_cube = Cube(
         scaled_matrix,
         long_name=(
-            "IOD model-by-diagnostic bias scaled by inter-model "
-            "standard deviation"
+            "IOD signed model bias divided by per-diagnostic ensemble "
+            "mean absolute bias"
         ),
         units="1",
         dim_coords_and_dims=[
@@ -195,6 +209,7 @@ def build_bias_table(cfg, diagnostics):
             ),
         ],
     )
+    bias_cube.attributes["normalization"] = BIAS_SCALING_DESCRIPTION
 
     bias_cube.add_aux_coord(
         AuxCoord(np.array(model_names), long_name="model_name"),
@@ -207,10 +222,9 @@ def build_bias_table(cfg, diagnostics):
     save_name = "iod_bias_portrait_matrix"
     provenance_record = get_provenance_record(
         "SON Indian Ocean model-by-diagnostic biases relative to reference "
-        "datasets, each scaled by the inter-model standard deviation of that "
-        "diagnostic's bias.",
+        f"datasets. {BIAS_SCALING_DESCRIPTION}",
         ancestors,
-        statistics=["diff", "stddev"],
+        statistics=["diff", "mean"],
     )
     save_data(save_name, provenance_record, cfg, bias_cube)
 
@@ -260,12 +274,17 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
                             ha="right", fontsize=10)
     ax_main.set_yticks(np.arange(len(ordered_models)))
     ax_main.set_yticklabels(ordered_models, fontsize=9)
-    ax_main.set_title("SON Indian Ocean model biases relative to reference datasets", fontsize=14)
+    ax_main.set_title(
+        "SON Indian Ocean model biases relative to reference datasets\n"
+        "Signed bias / per-diagnostic ensemble MAE "
+        "(0 = no bias; |value| = 1 means MAE)",
+        fontsize=14,
+    )
     ax_main.set_xlabel("Diagnostics")
     ax_main.set_ylabel("Models")
 
-    # Spacer axis creates a visible gap between 
-    # the main table and mean |scaled bias| column.
+    # Spacer axis creates a visible gap between the main table and the
+    # mean absolute normalized bias column.
     ax_gap.axis("off")
 
     finite_mean_abs = model_mean_abs_scaled[
@@ -283,7 +302,7 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
     )
     ax_mean.set_xticks([0])
     ax_mean.set_xticklabels(
-        ["Mean |scaled bias|"],
+        ["Mean |bias / MAE|"],
         rotation=45,
         ha="right",
         fontsize=10,
@@ -305,16 +324,19 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
             )
 
     cbar_main = fig.colorbar(img_main, ax=ax_main, fraction=0.025, pad=0.02)
-    cbar_main.set_label("Bias / inter-model standard deviation")
+    cbar_main.set_label(
+        "Signed bias / ensemble MAE\n"
+        "(0 = no bias; sign gives direction; |value| = 1 means MAE)",
+    )
 
     fig.tight_layout()
     save_name = "iod_bias_portrait_heatmap"
     provenance_record = get_provenance_record(
         "Portrait diagram of SON Indian Ocean model biases relative to "
-        "reference datasets, scaled by the inter-model standard deviation, "
-        "with each model's mean absolute scaled bias.",
+        f"reference datasets. {BIAS_SCALING_DESCRIPTION} The side column "
+        "shows each model's mean absolute normalized bias across diagnostics.",
         ancestors,
-        statistics=["diff", "stddev"],
+        statistics=["diff", "mean"],
         plot_types=["portrait"],
     )
     save_figure(save_name, provenance_record, cfg, bbox_inches="tight")
@@ -352,10 +374,18 @@ def get_iso_data(cfg, group_md, variable):
     # Assign masked data back to cube
     t20d_cube.data = masked_data
 
-    # Collapse the cube
+    # Collapse the cube, weighting by cos(latitude) so that cell area
+    # sets each cell's contribution.
+    lat = t20d_cube.coord("latitude")
+    weights = iris.util.broadcast_to_shape(
+        np.cos(np.deg2rad(lat.points)),
+        t20d_cube.shape,
+        t20d_cube.coord_dims(lat),
+    )
     t20d_mean = t20d_cube.collapsed(
         ["latitude", "longitude"],
         iris.analysis.MEAN,
+        weights=weights,
     )
 
     iso_results[dataset] = {"cube": t20d_mean, "filename": file}
