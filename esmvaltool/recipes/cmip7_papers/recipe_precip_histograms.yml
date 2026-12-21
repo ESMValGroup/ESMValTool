@@ -9,13 +9,31 @@ documentation:
 
 
 datasets:
-#  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1985, end_year: 2019}
-#  - {dataset: ERA5, project: native6, type: reanaly, version: v1, tier: 3, frequency: 1hr, alias: 'ERA5'}
-#  - {dataset: ICON-XPP, project: ICON, exp: tvp1802_001, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
-#  - {dataset: ICON-XPP, project: ICON, exp: historical-202510p1, start_year: 2005, end_year: 2014, component: atm, var_type: atm_3d_ml, alias: 'ICON-XPP'}
-  - {project: CMIP7, dataset: '*', exp: historical, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+#  - {dataset: ERA5, project: OBS6, type: reanaly, version: '1', tier: 3, alias: 'ERA5', mip: 'day', start_year: 1991, end_year: 2024}
+###  - {project: CMIP7, dataset: '*', exp: historical, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
 ###  - {project: CMIP7, dataset: ACCESS-ESM1-6, exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
 #  - {project: CMIP7, dataset: UKCM2-0-LL, exp: historical, ensemble: r1i1p1f1, grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+datasets:
+  - {project: CMIP7, dataset: ACCESS-ESM1-6, ensemble: 'r7i1p1f1', grid: g115, institute: ACCESS-Consortium, version: v20261130, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: ACCESS-ESM1-6, ensemble: r1i1p1f1, grid: g115, institute: ACCESS-Consortium, version: v20261130, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: CanESM5-1, ensemble: 'r(1:25)i1p2f1', grid: g120, institute: CCCma, version: v20190429, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: CanESM6-0-MR, ensemble: 'r(1:25)i1p1f1', grid: g150, institute: CCCma, version: v20260629, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: ICON-XPP-1-1, ensemble: r1i1p1f1, grid: g150, institute: DWD, version: v20261111, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: KACE-2-0-G, ensemble: r2i1p1f1, grid: g110, institute: NIMS-KMA, version: v20260831, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: 'r(6:10)i1p1f1', grid: g110, institute: UKNCSP, version: v20261106, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: 'r(11:16)i1p1f1', grid: g110, institute: UKNCSP, version: v20261116, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: 'r(17:19)i1p1f1', grid: g110, institute: UKNCSP, version: v20261123, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: r1i1p1f1, grid: g110, institute: UKNCSP, version: v20260909, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: r20i1p1f1, grid: g110, institute: UKNCSP, version: v20261124, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2-0-LL, ensemble: r21i1p1f1, grid: g110, institute: UKNCSP, version: v20261127, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2a-0-HH, ensemble: r1i1p1f1, grid: g137, institute: UKNCSP, version: v20261015, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKCM2a-0-HH, ensemble: r2i1p1f1, grid: g137, institute: UKNCSP, version: v20261103, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r1i1p1f2, grid: g110, institute: UKNCSP, version: v20261004, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r2i1p1f2, grid: g110, institute: UKNCSP, version: v20261020, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r3i1p1f2, grid: g110, institute: UKNCSP, version: v20261023, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r4i1p1f2, grid: g110, institute: UKNCSP, version: v20261030, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r5i1p1f2, grid: g110, institute: UKNCSP, version: v20261019, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
+  - {project: CMIP7, dataset: UKESM1-3-LL, ensemble: r6i1p1f2, grid: g110, institute: UKNCSP, version: v20261022, branding_suffix: tavg-u-hxy-u, mip: atmos, frequency: day, region: glb, exp: historical}
 
 
 preprocessors:
@@ -186,13 +204,12 @@ diagnostics:
 #    scripts: null
 
   precip_perc95_events:
-    description: Identify rain events exceeding the climatological monthly 80th percentile.
+    description: Identify rain events exceeding the climatological monthly 95th percentile.
     variables:
       pr:
         mip: day
         preprocessor: pp_mmday
         timerange: '1991/2021'
-#        timerange: '2020/2021'
         supplementary_variables:
           - short_name: areacella
             skip: true

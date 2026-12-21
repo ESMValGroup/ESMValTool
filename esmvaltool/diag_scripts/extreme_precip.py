@@ -146,75 +146,76 @@ def main(cfg: dict[str, Any]) -> None:
     )
 
     for dataset, metadata in input_data.items():
-        filename = metadata[0].get("filename", "")
-        var_name = metadata[0].get("short_name", "")
-        project = metadata[0].get("project", "")
-        exp = metadata[0].get("exp", "")
-        ensemble = metadata[0].get("ensemble", "")
-        startyear = metadata[0].get("start_year", 0)
-        endyear = metadata[0].get("end_year", 0)
+        for entry in metadata:
+            filename = entry.get("filename", "")
+            var_name = entry.get("short_name", "")
+            project = entry.get("project", "")
+            exp = entry.get("exp", "")
+            ensemble = entry.get("ensemble", "")
+            startyear = entry.get("start_year", 0)
+            endyear = entry.get("end_year", 0)
 
-        logger.info("Processing %s (%s)", dataset, var_name)
+            logger.info("Processing %s (%s)", dataset, var_name)
 
-        # Load daily data
-        precipitation = iris.load_cube(
-            filename,
-            var_name,
-        )
+            # Load daily data
+            precipitation = iris.load_cube(
+                filename,
+                var_name,
+            )
 
-        logger.info(
-            "Input shape: %s | dtype: %s | chunks: %s",
-            precipitation.shape,
-            precipitation.dtype,
-            getattr(precipitation.core_data(), "chunks", None),
-        )
+            logger.info(
+                "Input shape: %s | dtype: %s | chunks: %s",
+                precipitation.shape,
+                precipitation.dtype,
+                getattr(precipitation.core_data(), "chunks", None),
+            )
 
-        logger.info("calculating climatological monthly percentiles")
+            logger.info("calculating climatological monthly percentiles")
 
-        # Calculate climatological monthly percentiles
-        threshold = calculate_monthly_percentile(
-            precipitation,
-            percentile,
-        )
+            # Calculate climatological monthly percentiles
+            threshold = calculate_monthly_percentile(
+                precipitation,
+                percentile,
+            )
 
-        logger.info("applying thresholds to daily data")
+            logger.info("applying thresholds to daily data")
 
-        # Apply threshold to daily time series
-        extreme_precip = apply_monthly_threshold(
-            precipitation,
-            threshold,
-            percentile,
-        )
+            # Apply threshold to daily time series
+            extreme_precip = apply_monthly_threshold(
+                precipitation,
+                threshold,
+                percentile,
+            )
 
-        logger.info("saving results")
+            logger.info("saving results")
 
-        # Save masked daily time series and monthly thresholds
-        # use netCDF compression and chunking matching dask chunking
-        output_file = (
-            output_dir
-            / f"{project}_{dataset}_{exp}_{ensemble}_{var_name}_p{percentile}_{startyear}-{endyear}.nc"
-        )
+            # Save masked daily time series and monthly thresholds
+            # use netCDF compression and chunking matching dask chunking
+            output_file = (
+                output_dir
+                / f"{project}_{dataset}_{exp}_{ensemble}_{var_name}_p{percentile}_{startyear}-{endyear}.nc"
+            )
 
-        iris.save(
-            CubeList(
-                [
-                    extreme_precip,
-                    threshold,
-                ]
-            ),
-            str(output_file),
-            zlib=True,
-            complevel=4,
-            shuffle=True,
-            chunksizes=tuple(
-                dim_chunks[0]
-                for dim_chunks in getattr(
-                    extreme_precip.core_data(), "chunks", None
-                )
-            ),
-        )
+            iris.save(
+                CubeList(
+                    [
+                        extreme_precip,
+                        threshold,
+                    ]
+                ),
+                str(output_file),
+                zlib=True,
+                complevel=4,
+                shuffle=True,
+                chunksizes=tuple(
+                    dim_chunks[0]
+                    for dim_chunks in getattr(
+                        extreme_precip.core_data(), "chunks", None
+                    )
+                ),
+            )
 
-        logger.info("Saved output: %s", output_file)
+            logger.info("Saved output: %s", output_file)
 
 
 if __name__ == "__main__":

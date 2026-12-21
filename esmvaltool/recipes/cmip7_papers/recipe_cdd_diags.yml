@@ -8,229 +8,261 @@ documentation:
     - lauer_axel
 
 
-#datasets:
-###  - {project: CMIP6, dataset: '*', exp: historical, ensemble: r1i1p1f1, grid: '*', activity: CMIP, institute: '*', mip: day, timerange: '1985/2014'}
-#  - {project: CMIP6, dataset: '*', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, institute: '*', mip: day, timerange: '1985/2014'}
-###  - {project: CMIP7, dataset: '*', exp: historical, ensemble: r1i1p1f1, grid: '*', region: glb, activity: CMIP, institute: '*', timerange: '1985/2021', mip: atmos, branding_suffix: tavg-h2m-hxy-u}
-###  - {project: CMIP7, dataset: '*', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', region: glb, activity: CMIP, institute: '*', timerange: '1985/2021', mip: atmos, branding_suffix: tavg-h2m-hxy-u}
-#  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1990, end_year: 1990} ###1985, end_year: 2025}
-
 cmip6_esmhist: &cmip6_esmhist
   - {project: CMIP6, dataset: '*', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, institute: '*', mip: day, timerange: '1985/2014'}
 
 cmip7_esmhist: &cmip7_esmhist
-  - {project: CMIP7, dataset: '*', exp: esm-hist, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+  - {project: CMIP7, dataset: '*', exp: esm-hist, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-h2m-hxy-u, timerange: '1985/2021'}
 
 cmip6_hist: &cmip6_hist
   - {project: CMIP6, dataset: '*', exp: historical, ensemble: r1i1p1f1, grid: '*', activity: CMIP, institute: '*', mip: day, timerange: '1985/2014'}
 
 cmip7_hist: &cmip7_hist
-  - {project: CMIP7, dataset: '*', exp: historical, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-u-hxy-u}
+  - {project: CMIP7, dataset: '*', exp: historical, ensemble: '*', grid: '*', mip: atmos, frequency: day, region: glb, activity: CMIP, institute: '*', branding_suffix: tavg-h2m-hxy-u, timerange: '1985/2021'}
 
 era5: &era5
-  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1990, end_year: 1990} ###1985, end_year: 2025}
+  - {dataset: ERA5, project: OBS6, type: reanaly, version: 1, tier: 3, alias: 'ERA5', mip: 'day', start_year: 1985, end_year: 2025}
 
-# 1.5 degC warming level - ssp126
+### 1.5 degC warming level - ssp126
 cmip6_15_ssp126: &cmip6_warming_level_15_126
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2023/2032'} #2028
-  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2026/2035'} #2031
-  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2005/2014'} #2010
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2023/2032'} #2028
+  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2026/2035'} #2031
+  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'CanESM5', exp: historical, ensemble: r1i1p1f1, grid: '*', activity: CMIP, mip: day, timerange: '2005/2014'} #2010
   - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2006/2015'} #2011
-#  - {project: CMIP6, dataset: 'CanESM5-CanOE', exp: [historical, ssp126], ensemble: r1i1p2f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2005/2014'} #2010
-#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2030/2039'} #2035
+#  - {project: CMIP6, dataset: 'CanESM5-CanOE', exp: historical, ensemble: r1i1p2f1, grid: '*', activity: CMIP, mip: day, timerange: '2005/2014'} #2010
+#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2030/2039'} #2035
 #  - {project: CMIP6, dataset: 'CIESM', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2011/2020'} #2016
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2026/2035'} #2031
-  - {project: CMIP6, dataset: 'CNRM-CM6-1', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2023/2032'} #2028
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2026/2035'} #2031
+  - {project: CMIP6, dataset: 'CNRM-CM6-1', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2023/2032'} #2028
   - {project: CMIP6, dataset: 'CNRM-CM6-1-HR', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2013/2022'} #2018
-  - {project: CMIP6, dataset: 'CNRM-ESM2-1', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2043/2062'} #2048
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'EC-Earth3-Veg-LR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2025/2034'} #2030
-  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2016/2025'} #2021
-  - {project: CMIP6, dataset: 'FGOALS-g3', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2072/2081'} #2077
+  - {project: CMIP6, dataset: 'CNRM-ESM2-1', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2043/2062'} #2048
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'EC-Earth3-Veg-LR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2025/2034'} #2030
+#  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2016/2025'} #2021
+  - {project: CMIP6, dataset: 'FGOALS-g3', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2072/2081'} #2077
+  - {project: CMIP6, dataset: 'HadGEM3-GC31-LL', exp: ssp126, ensemble: r1i1p1f3, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2016/2025'} #2021
+  - {project: CMIP6, dataset: 'HadGEM3-GC31-MM', exp: ssp126, ensemble: r1i1p1f3, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2024/2033'} #2029
 #  - {project: CMIP6, dataset: 'FIO-ESM-2-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2012/2021'} #2017
-  - {project: CMIP6, dataset: 'HadGEM3-GC31-LL', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2016/2025'} #2021
-  - {project: CMIP6, dataset: 'HadGEM3-GC31-MM', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2024/2033'} #2029
-#  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2046/2055'} #2051
-  - {project: CMIP6, dataset: 'INM-CM5-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2032/2041'} #2037
+  - {project: CMIP6, dataset: 'INM-CM4-8', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2046/2055'} #2051
+  - {project: CMIP6, dataset: 'INM-CM5-0', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2032/2041'} #2037
   - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2008/2017'} #2013
   - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2009/2018'} #2014
-  - {project: CMIP6, dataset: 'KIOST-ESM', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2016/2025'} #2021
-  - {project: CMIP6, dataset: 'MIROC-ES2L', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'MIROC6', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2058/2067'} #2063
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2037/2046'} #2042
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'NESM3', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2017/2026'} #2022
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2023/2032'} #2028
-  - {project: CMIP6, dataset: 'UKESM1-0-LL', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2019/2028'} #2024
-#  - {project: CMIP6, dataset: 'UKESM1-1-LL', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2015/2024'} #2020
+  - {project: CMIP6, dataset: 'KIOST-ESM', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2016/2025'} #2021
+  - {project: CMIP6, dataset: 'MIROC-ES2L', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'MIROC6', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2058/2067'} #2063
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2037/2046'} #2042
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'NESM3', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2017/2026'} #2022
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2023/2032'} #2028
+  - {project: CMIP6, dataset: 'UKESM1-0-LL', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2019/2028'} #2024
+#  - {project: CMIP6, dataset: 'UKESM1-1-LL', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2015/2024'} #2020
 
-# 2 degC warming level - ssp126
+### 2 degC warming level - ssp126
 cmip6_20_ssp126: &cmip6_warming_level_20_126
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2037/2046'} #2042
-  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2069/2078'} #2074
-  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2046/2055'} #2051
-  - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-#  - {project: CMIP6, dataset: 'CanESM5-CanOE', exp: [historical, ssp126], ensemble: r1i1p2f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2016/2025'} #2021
-#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2052/2061'} #2057
-#  - {project: CMIP6, dataset: 'CIESM', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2032/2041'} #2037
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2033/2042'} #2038
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2038/2047'} #2043
-  - {project: CMIP6, dataset: 'CNRM-CM6-1', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2054/2063'} #2059
-  - {project: CMIP6, dataset: 'CNRM-CM6-1-HR', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2026/2035'} #2031
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2039/2048'} #2044
-  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2051/2060'} #2056
-#  - {project: CMIP6, dataset: 'FIO-ESM-2-0', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2029/2038'} #2034
-  - {project: CMIP6, dataset: 'HadGEM3-GC31-LL', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2033/2042'} #2038
-  - {project: CMIP6, dataset: 'HadGEM3-GC31-MM', exp: [historical, ssp126], ensemble: r1i1p1f3, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2026/2035'} #2031
-  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2020/2029'} #2025
-  - {project: CMIP6, dataset: 'NESM3', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2045/2054'} #2050
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp126], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2035/2044'} #2040
-  - {project: CMIP6, dataset: 'UKESM1-0-LL', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2032/2041'} #2037
-#  - {project: CMIP6, dataset: 'UKESM1-1-LL', exp: [historical, ssp126], ensemble: r1i1p1f2, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2027/2036'} #2032
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2037/2046'} #2042
+  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2069/2078'} #2074
+  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2046/2055'} #2051
+  - {project: CMIP6, dataset: 'CanESM5', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'CanESM5-1', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+#  - {project: CMIP6, dataset: 'CanESM5-CanOE', exp: ssp126, ensemble: r1i1p2f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2016/2025'} #2021
+#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2052/2061'} #2057
+#  - {project: CMIP6, dataset: 'CIESM', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2032/2041'} #2037
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2033/2042'} #2038
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2038/2047'} #2043
+  - {project: CMIP6, dataset: 'CNRM-CM6-1', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2054/2063'} #2059
+  - {project: CMIP6, dataset: 'CNRM-CM6-1-HR', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2026/2035'} #2031
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2039/2048'} #2044
+#  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2051/2060'} #2056
+#  - {project: CMIP6, dataset: 'FIO-ESM-2-0', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2029/2038'} #2034
+  - {project: CMIP6, dataset: 'HadGEM3-GC31-LL', exp: ssp126, ensemble: r1i1p1f3, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2033/2042'} #2038
+  - {project: CMIP6, dataset: 'HadGEM3-GC31-MM', exp: ssp126, ensemble: r1i1p1f3, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2026/2035'} #2031
+  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2020/2029'} #2025
+  - {project: CMIP6, dataset: 'NESM3', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2045/2054'} #2050
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp126, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2035/2044'} #2040
+  - {project: CMIP6, dataset: 'UKESM1-0-LL', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2032/2041'} #2037
+#  - {project: CMIP6, dataset: 'UKESM1-1-LL', exp: ssp126, ensemble: r1i1p1f2, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2027/2036'} #2032
 
-# 1.5 degC warming level - ssp370
+### 1.5 degC warming level - ssp370
 cmip6_15_ssp370: &cmip6_warming_level_15_370
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2022/2031'} #2027
-  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2028/2037'} #2033
-  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2017/2026'} #2022
-  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2028/2037'} #2033
-  - {project: CMIP6, dataset: 'CAMS-CSM1-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2042/2051'} #2047
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2022/2031'} #2027
+  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2028/2037'} #2033
+  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2017/2026'} #2022
+  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2028/2037'} #2033
+#  - {project: CMIP6, dataset: 'CAMS-CSM1-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2042/2051'} #2047
   - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2008/2017'} #2013
   - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2006/2015'} #2011
-  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2035/2044'} #2040
-  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2023/2032'} #2028
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2020/2029'} #2025
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2026/2035'} #2031
-  - {project: CMIP6, dataset: 'E3SM-2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2035/2044'} #2040
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2027/2036'} #2032
-  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2016/2025'} #2021
-  - {project: CMIP6, dataset: 'FGOALS-g3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2022/2031'} #2027
-  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2037/2046'} #2042
-  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2031/2040'} #2036
-  - {project: CMIP6, dataset: 'INM-CM5-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2027/2036'} #2032
+#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2035/2044'} #2040
+##fix_needed  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2023/2032'} #2028
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2020/2029'} #2025
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2026/2035'} #2031
+##intake_error  - {project: CMIP6, dataset: 'E3SM-2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2035/2044'} #2040
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2027/2036'} #2032
+#  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2016/2025'} #2021
+  - {project: CMIP6, dataset: 'FGOALS-g3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2022/2031'} #2027
+  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2037/2046'} #2042
+  - {project: CMIP6, dataset: 'INM-CM4-8', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2031/2040'} #2036
+  - {project: CMIP6, dataset: 'INM-CM5-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2027/2036'} #2032
   - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2008/2017'} #2013
   - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2010/2019'} #2015
-  - {project: CMIP6, dataset: 'MIROC6', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2038/2047'} #2043
-  - {project: CMIP6, dataset: 'MPI-ESM-1-2-HAM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2037/2046'} #2042
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2029/2038'} #2034
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2031/2040'} #2036
-  - {project: CMIP6, dataset: 'NorESM2-LM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2046/2055'} #2051
-  - {project: CMIP6, dataset: 'NorESM2-MM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2042/2051'} #2047
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2029/2038'} #2034
+  - {project: CMIP6, dataset: 'MIROC6', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2038/2047'} #2043
+  - {project: CMIP6, dataset: 'MPI-ESM-1-2-HAM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2037/2046'} #2042
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2029/2038'} #2034
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2031/2040'} #2036
+  - {project: CMIP6, dataset: 'NorESM2-LM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2046/2055'} #2051
+  - {project: CMIP6, dataset: 'NorESM2-MM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2042/2051'} #2047
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2029/2038'} #2034
 
-# 2 degC warming level - ssp370
+### 2 degC warming level - ssp370
 cmip6_20_ssp370: &cmip6_warming_level_20_370
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2035/2044'} #2040
-  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2044/2053'} #2049
-  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2033/2042'} #2038
-  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2042/2051'} #2047
-  - {project: CMIP6, dataset: 'CAMS-CSM1-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2061/2070'} #2066
-  - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2018/2027'} #2023
-  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2047/2056'} #2052
-  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2034/2043'} #2039
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'E3SM-2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2046/2055'} #2051
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2034/2043'} #2039
-  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2042/2051'} #2047
-  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2031/2040'} #2036
-  - {project: CMIP6, dataset: 'FGOALS-g3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2040/2049'} #2045
-  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2053/2062'} #2058
-  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2048/2057'} #2053
-  - {project: CMIP6, dataset: 'INM-CM5-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2046/2055'} #2051
-  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2027/2036'} #2032
-  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2020/2029'} #2025
-  - {project: CMIP6, dataset: 'MIROC6', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2054/2063'} #2059
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2045/2054'} #2050
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2047/2056'} #2052
-  - {project: CMIP6, dataset: 'NorESM2-LM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2064/2073'} #2069
-  - {project: CMIP6, dataset: 'NorESM2-MM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2057/2066'} #2062
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2039/2048'} #2044
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2035/2044'} #2040
+  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2044/2053'} #2049
+  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2033/2042'} #2038
+  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2042/2051'} #2047
+#  - {project: CMIP6, dataset: 'CAMS-CSM1-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2061/2070'} #2066
+  - {project: CMIP6, dataset: 'CanESM5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+  - {project: CMIP6, dataset: 'CanESM5-1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2018/2027'} #2023
+#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2047/2056'} #2052
+  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2034/2043'} #2039
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+  - {project: CMIP6, dataset: 'E3SM-2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2046/2055'} #2051
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2034/2043'} #2039
+  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2042/2051'} #2047
+#  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2031/2040'} #2036
+  - {project: CMIP6, dataset: 'FGOALS-g3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2040/2049'} #2045
+  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2053/2062'} #2058
+  - {project: CMIP6, dataset: 'INM-CM4-8', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2048/2057'} #2053
+  - {project: CMIP6, dataset: 'INM-CM5-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2046/2055'} #2051
+  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2027/2036'} #2032
+  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2020/2029'} #2025
+  - {project: CMIP6, dataset: 'MIROC6', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2054/2063'} #2059
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2045/2054'} #2050
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2047/2056'} #2052
+  - {project: CMIP6, dataset: 'NorESM2-LM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2064/2073'} #2069
+  - {project: CMIP6, dataset: 'NorESM2-MM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2057/2066'} #2062
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2039/2048'} #2044
 
-# 3 degC warming level - ssp370
+### 3 degC warming level - ssp370
 cmip6_30_ssp370: &cmip6_warming_level_30_370
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2058/2067'} #2063
-  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2064/2073'} #2069
-  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2059/2068'} #2064
-  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2069/2078'} #2074
-  - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2038/2047'} #2043
-  - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2036/2045'} #2041
-  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2069/2078'} #2074
-  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2059/2068'} #2064
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2058/2067'} #2063
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2058/2067'} #2063
-  - {project: CMIP6, dataset: 'E3SM-2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2066/2075'} #2071
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2058/2067'} #2063
-  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2061/2070'} #2066
-  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2060/2069'} #2065
-  - {project: CMIP6, dataset: 'FGOALS-g3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2077/2086'} #2082
-  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2078/2087'} #2083
-  - {project: CMIP6, dataset: 'INM-CM4-8', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2078/2087'} #2083
-  - {project: CMIP6, dataset: 'INM-CM5-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2079/2088'} #2084
-  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2054/2063'} #2059
-  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2041/2050'} #2046
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2077/2086'} #2082
-  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2074/2083'} #2079
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2057/2066'} #2062
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2058/2067'} #2063
+  - {project: CMIP6, dataset: 'ACCESS-ESM1-5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2064/2073'} #2069
+  - {project: CMIP6, dataset: 'AWI-CM-1-1-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2059/2068'} #2064
+  - {project: CMIP6, dataset: 'BCC-CSM2-MR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2069/2078'} #2074
+  - {project: CMIP6, dataset: 'CanESM5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2038/2047'} #2043
+  - {project: CMIP6, dataset: 'CanESM5-1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2036/2045'} #2041
+#  - {project: CMIP6, dataset: 'CAS-ESM2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2069/2078'} #2074
+  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2059/2068'} #2064
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2058/2067'} #2063
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2058/2067'} #2063
+  - {project: CMIP6, dataset: 'E3SM-2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2066/2075'} #2071
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2058/2067'} #2063
+  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2061/2070'} #2066
+#  - {project: CMIP6, dataset: 'FGOALS-f3-L', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2060/2069'} #2065
+  - {project: CMIP6, dataset: 'FGOALS-g3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2077/2086'} #2082
+  - {project: CMIP6, dataset: 'GFDL-ESM4', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2078/2087'} #2083
+  - {project: CMIP6, dataset: 'INM-CM4-8', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2078/2087'} #2083
+  - {project: CMIP6, dataset: 'INM-CM5-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2079/2088'} #2084
+  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2054/2063'} #2059
+  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2041/2050'} #2046
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-HR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2077/2086'} #2082
+  - {project: CMIP6, dataset: 'MPI-ESM1-2-LR', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2074/2083'} #2079
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2057/2066'} #2062
 
-# 4 degC warming level - ssp370
+### 4 degC warming level - ssp370
 cmip6_40_ssp370: &cmip6_warming_level_40_370
-  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2077/2086'} #2082
-  - {project: CMIP6, dataset: 'CanESM5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2054/2063'} #2059
-  - {project: CMIP6, dataset: 'CanESM5-1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2054/2063'} #2059
-  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2081/2090'} #2086
-  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2082/2091'} #2087
-  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2081/2092'} #2088
-  - {project: CMIP6, dataset: 'E3SM-2-0', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2082/2093'} #2089
-  - {project: CMIP6, dataset: 'EC-Earth3', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2079/2088'} #2084
-  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2078/2087'} #2083
-  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2075/2084'} #2080
-  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2067/2076'} #2072
-  - {project: CMIP6, dataset: 'TaiESM1', exp: [historical, ssp370], ensemble: r1i1p1f1, grid: '*', activity: [CMIP, ScenarioMIP], mip: day, timerange: '2077/2086'} #2082
+  - {project: CMIP6, dataset: 'ACCESS-CM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2077/2086'} #2082
+  - {project: CMIP6, dataset: 'CanESM5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2054/2063'} #2059
+  - {project: CMIP6, dataset: 'CanESM5-1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2054/2063'} #2059
+  - {project: CMIP6, dataset: 'CESM2-WACCM', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2081/2090'} #2086
+  - {project: CMIP6, dataset: 'CMCC-CM2-SR5', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2082/2091'} #2087
+  - {project: CMIP6, dataset: 'CMCC-ESM2', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2081/2092'} #2088
+  - {project: CMIP6, dataset: 'E3SM-2-0', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2082/2093'} #2089
+  - {project: CMIP6, dataset: 'EC-Earth3', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2079/2088'} #2084
+  - {project: CMIP6, dataset: 'EC-Earth3-AerChem', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2078/2087'} #2083
+  - {project: CMIP6, dataset: 'IPSL-CM5A2-INCA', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2075/2084'} #2080
+  - {project: CMIP6, dataset: 'KACE-1-0-G', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2067/2076'} #2072
+  - {project: CMIP6, dataset: 'TaiESM1', exp: ssp370, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, mip: day, timerange: '2077/2086'} #2082
 
-# 1.5 degC warming level - scen7-vl
+### 1.5 degC warming level - scen7-vl
 cmip7_15_vl: &cmip7_warming_level_15_vl
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2033/2042', branding_suffix: tavg-u-hxy-u} #2038
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2009/2018', branding_suffix: tavg-u-hxy-u} #2014
-#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2015/2024', branding_suffix: tavg-u-hxy-u} #2020
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2014/2023', branding_suffix: tavg-u-hxy-u} #2019
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2033/2042', branding_suffix: tavg-h2m-hxy-u} #2038
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: historical, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2009/2018', branding_suffix: tavg-h2m-hxy-u} #2014
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2015/2024', branding_suffix: tavg-h2m-hxy-u} #2020
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2014/2023', branding_suffix: tavg-h2m-hxy-u} #2019
 
-# 2 degC warming level - scen7-vl
+### 2 degC warming level - scen7-vl
 cmip7_20_vl: &cmip7_warming_level_20_vl
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2022/2031', branding_suffix: tavg-u-hxy-u} #2027
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2035/2044', branding_suffix: tavg-u-hxy-u} #2040
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2022/2031', branding_suffix: tavg-h2m-hxy-u} #2027
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2035/2044', branding_suffix: tavg-h2m-hxy-u} #2040
 
-# 1.5 degC warming level - scen7-h
+### 1.5 degC warming level - scen7-h
 cmip7_15_h: &cmip7_warming_level_15_h
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2032/2041', branding_suffix: tavg-u-hxy-u} #2037
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2009/2018', branding_suffix: tavg-u-hxy-u} #2014
-#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2016/2025', branding_suffix: tavg-u-hxy-u} #2021
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2015/2024', branding_suffix: tavg-u-hxy-u} #2020
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2032/2041', branding_suffix: tavg-h2m-hxy-u} #2037
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: historical, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2009/2018', branding_suffix: tavg-h2m-hxy-u} #2014
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2016/2025', branding_suffix: tavg-h2m-hxy-u} #2021
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2015/2024', branding_suffix: tavg-h2m-hxy-u} #2020
 
-# 2 degC warming level - scen7-h
+### 2 degC warming level - scen7-h
 cmip7_20_h: &cmip7_warming_level_20_h
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2049/2058', branding_suffix: tavg-u-hxy-u} #2054
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2020/2029', branding_suffix: tavg-u-hxy-u} #2025
-#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2038/2047', branding_suffix: tavg-u-hxy-u} #2043
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2031/2040', branding_suffix: tavg-u-hxy-u} #2036
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2049/2058', branding_suffix: tavg-h2m-hxy-u} #2054
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2020/2029', branding_suffix: tavg-h2m-hxy-u} #2025
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2038/2047', branding_suffix: tavg-h2m-hxy-u} #2043
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2031/2040', branding_suffix: tavg-h2m-hxy-u} #2036
 
-# 3 degC warming level - scen7-h
+### 3 degC warming level - scen7-h
 cmip7_30_h: &cmip7_warming_level_30_h
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2082/2091', branding_suffix: tavg-u-hxy-u} #2087
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2047/2056', branding_suffix: tavg-u-hxy-u} #2052
-#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2084/2093', branding_suffix: tavg-u-hxy-u} #2089
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2059/2068', branding_suffix: tavg-u-hxy-u} #2064
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2082/2091', branding_suffix: tavg-h2m-hxy-u} #2087
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2047/2056', branding_suffix: tavg-h2m-hxy-u} #2052
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'FGOALS-g3-5', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2084/2093', branding_suffix: tavg-h2m-hxy-u} #2089
+#  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKCM2a-0-HH', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2059/2068', branding_suffix: tavg-h2m-hxy-u} #2064
 
-# 4 degC warming level - scen7-h
+### 4 degC warming level - scen7-h
 cmip7_40_h: &cmip7_warming_level_40_h
-  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [historical, scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2075/2084', branding_suffix: tavg-u-hxy-u} #2080
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2075/2084', branding_suffix: tavg-h2m-hxy-u} #2080
+
+### 1.5 degC warming level - esm-scen7-vl
+cmip7_15_esm-vl: &cmip7_warming_level_15_esm-vl
+#missing  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: esm-scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2027/2036', branding_suffix: tavg-h2m-hxy-u} #2032
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2005/2014', branding_suffix: tavg-h2m-hxy-u} #2010
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'EC-Earth3-ESM-1-1', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2011/2020', branding_suffix: tavg-h2m-hxy-u} #2016
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: [esm-hist, esm-scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2017/2026', branding_suffix: tavg-h2m-hxy-u} #2022
+
+### 2 degC warming level - esm-scen7-vl
+cmip7_20_esm-vl: &cmip7_warming_level_20_esm-vl
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [esm-hist, esm-scen7-vl], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2015/2024', branding_suffix: tavg-h2m-hxy-u} #2020
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'EC-Earth3-ESM-1-1', exp: esm-scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2027/2036', branding_suffix: tavg-h2m-hxy-u} #2032
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: esm-scen7-vl, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2031/2040', branding_suffix: tavg-h2m-hxy-u} #2036
+
+### 1.5 degC warming level - esm-scen7-h
+cmip7_15_esm-h: &cmip7_warming_level_15_esm-h
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2026/2035', branding_suffix: tavg-h2m-hxy-u} #2031
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2005/2014', branding_suffix: tavg-h2m-hxy-u} #2010
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'EC-Earth3-ESM-1-1', exp: esm-hist, ensemble: r1i1p1f1, grid: '*', activity: CMIP, region: glb, mip: atmos, timerange: '2010/2019', branding_suffix: tavg-h2m-hxy-u} #2015
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: [esm-hist, esm-scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2017/2026', branding_suffix: tavg-h2m-hxy-u} #2022
+
+### 2 degC warming level - esm-scen7-h
+cmip7_20_esm-h: &cmip7_warming_level_20_esm-h
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2042/2051', branding_suffix: tavg-h2m-hxy-u} #2047
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: [esm-hist, esm-scen7-h], ensemble: r1i1p1f1, grid: '*', activity: [CMIP,ScenarioMIP], region: glb, mip: atmos, timerange: '2016/2025', branding_suffix: tavg-h2m-hxy-u} #2021
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'EC-Earth3-ESM-1-1', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2027/2036', branding_suffix: tavg-h2m-hxy-u} #2032
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2027/2036', branding_suffix: tavg-h2m-hxy-u} #2032
+
+### 3 degC warming level - esm-scen7-h
+cmip7_30_esm-h: &cmip7_warming_level_30_esm-h
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'ACCESS-ESM1-6', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2075/2084', branding_suffix: tavg-h2m-hxy-u} #2080
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2046/2055', branding_suffix: tavg-h2m-hxy-u} #2051
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'EC-Earth3-ESM-1-1', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2070/2079', branding_suffix: tavg-h2m-hxy-u} #2075
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2053/2062', branding_suffix: tavg-h2m-hxy-u} #2058
+
+### 4 degC warming level - esm-scen7-h
+cmip7_40_esm-h: &cmip7_warming_level_40_esm-h
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'CanESM6-0-MR', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2070/2079', branding_suffix: tavg-h2m-hxy-u} #2075
+  - {project: CMIP7, drs_specs: MIP-DRS7, dataset: 'UKESM1-3-LL', exp: esm-scen7-h, ensemble: r1i1p1f1, grid: '*', activity: ScenarioMIP, region: glb, mip: atmos, timerange: '2075/2084', branding_suffix: tavg-h2m-hxy-u} #2080
 
 
 preprocessors:
@@ -252,10 +284,327 @@ preprocessors:
 
 
 diagnostics:
-  cdd:
-    description: Calculate CDDs.
+#  cmip6_wl15_ssp126: &cdd_base
+#    description: Calculate CDDs for warming level 1.5 (CMIP6, ssp126).
+#    variables:
+#      cdd22: &varsettings
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings
+#      cdd26:
+#        <<: *varsettings
+#      cdd28:
+#        <<: *varsettings
+#      cdd30:
+#        <<: *varsettings
+#    additional_datasets: *cmip6_warming_level_15_126
+#    scripts: null
+
+#  era5:
+#    <<: *cdd_base
+#    additional_datasets: *era5
+
+#  cmip6_historical:
+#    <<: *cdd_base
+#    additional_datasets: *cmip6_hist
+
+#  cmip7_historical:
+#    <<: *cdd_base
+#    additional_datasets: *cmip7_hist
+
+#  cmip6_esm-hist:
+#    <<: *cdd_base
+#    additional_datasets: *cmip6_esmhist
+
+#  cmip7_esm-hist:
+#    <<: *cdd_base
+#    additional_datasets: *cmip7_esmhist
+
+#  cmip6_wl15_ssp370:
+#    description: Calculate CDDs for warming level 1.5 (CMIP6, ssp370).
+#    variables:
+#      cdd22: &varsettings2
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings2
+#      cdd26:
+#        <<: *varsettings2
+#      cdd28:
+#        <<: *varsettings2
+#      cdd30:
+#        <<: *varsettings2
+####    <<: *cdd_base
+#    additional_datasets: *cmip6_warming_level_15_370
+#    scripts: null
+
+#  cmip7_wl15_scen7-vl:
+#    description: Calculate CDDs for warming level 1.5 (CMIP7, scen7-vl).
+#    variables:
+#      cdd22: &varsettings3
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings3
+#      cdd26:
+#        <<: *varsettings3
+#      cdd28:
+#        <<: *varsettings3
+#      cdd30:
+#        <<: *varsettings3
+####    <<: *cdd_base
+#    additional_datasets: *cmip7_warming_level_15_vl
+#    scripts: null
+
+#  cmip7_wl15_scen7-h:
+#    description: Calculate CDDs for warming level 1.5 (CMIP7, scen7-h).
+#    variables:
+#      cdd22: &varsettings3
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings3
+#      cdd26:
+#        <<: *varsettings3
+#      cdd28:
+#        <<: *varsettings3
+#      cdd30:
+#        <<: *varsettings3
+####    <<: *cdd_base
+#    additional_datasets: *cmip7_warming_level_15_h
+#    scripts: null
+
+#  cmip7_wl15_esm-scen7-vl:
+#    description: Calculate CDDs for warming level 1.5 (CMIP7, esm-scen7-vl).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings4
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings4
+#      cdd26:
+#        <<: *varsettings4
+#      cdd28:
+#        <<: *varsettings4
+#      cdd30:
+#        <<: *varsettings4
+#    additional_datasets: *cmip7_warming_level_15_esm-vl
+#    scripts: null
+
+#  cmip7_wl15_esm-scen7-h:
+#    description: Calculate CDDs for warming level 1.5 (CMIP7, esm-scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings5
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings5
+#      cdd26:
+#        <<: *varsettings5
+#      cdd28:
+#        <<: *varsettings5
+#      cdd30:
+#        <<: *varsettings5
+#    additional_datasets: *cmip7_warming_level_15_esm-h
+#    scripts: null
+
+#  cmip6_wl20_ssp126:
+#    description: Calculate CDDs for warming level 2.0 (CMIP6, ssp126).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings6
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings6
+#      cdd26:
+#        <<: *varsettings6
+#      cdd28:
+#        <<: *varsettings6
+#      cdd30:
+#        <<: *varsettings6
+#    additional_datasets: *cmip6_warming_level_20_126
+#    scripts: null
+
+#  cmip6_wl20_ssp370:
+#    description: Calculate CDDs for warming level 2.0 (CMIP6, ssp370).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings7
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings7
+#      cdd26:
+#        <<: *varsettings7
+#      cdd28:
+#        <<: *varsettings7
+#      cdd30:
+#        <<: *varsettings7
+#    additional_datasets: *cmip6_warming_level_20_370
+#    scripts: null
+
+#  cmip7_wl20_scen7-vl:
+#    description: Calculate CDDs for warming level 2.0 (CMIP7, scen7-vl).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings8
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings8
+#      cdd26:
+#        <<: *varsettings8
+#      cdd28:
+#        <<: *varsettings8
+#      cdd30:
+#        <<: *varsettings8
+#    additional_datasets: *cmip7_warming_level_20_vl
+#    scripts: null
+
+#  cmip7_wl20_scen7-h:
+#    description: Calculate CDDs for warming level 2.0 (CMIP7, scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings9
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings9
+#      cdd26:
+#        <<: *varsettings9
+#      cdd28:
+#        <<: *varsettings9
+#      cdd30:
+#        <<: *varsettings9
+#    additional_datasets: *cmip7_warming_level_20_h
+#    scripts: null
+
+#  cmip7_wl20_esm-scen7-vl:
+#    description: Calculate CDDs for warming level 2.0 (CMIP7, esm-scen7-vl).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings10
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings10
+#      cdd26:
+#        <<: *varsettings10
+#      cdd28:
+#        <<: *varsettings10
+#      cdd30:
+#        <<: *varsettings10
+#    additional_datasets: *cmip7_warming_level_20_esm-vl
+#    scripts: null
+
+  cmip7_wl20_esm-scen7-h:
+    description: Calculate CDDs for warming level 2.0 (CMIP7, scen7-h).
+###    <<: *cdd_base
     variables:
-      cdd22: &varsettings
+      cdd22: &varsettings11
         derive: true
         frequency: day
         supplementary_variables:
@@ -268,31 +617,177 @@ diagnostics:
           - short_name: sftof
             skip: true
       cdd24:
-        <<: *varsettings
+        <<: *varsettings11
       cdd26:
-        <<: *varsettings
+        <<: *varsettings11
       cdd28:
-        <<: *varsettings
+        <<: *varsettings11
       cdd30:
-        <<: *varsettings
-#    additional_datasets: *cmip6_esmhist
-#    additional_datasets: *cmip6_hist
-#    additional_datasets: *cmip6_warming_level_15_126
-#    additional_datasets: *cmip6_warming_level_20_126
-#    additional_datasets: *cmip6_warming_level_15_370
-#    additional_datasets: *cmip6_warming_level_20_370
-#    additional_datasets: *cmip6_warming_level_30_370
-#    additional_datasets: *cmip6_warming_level_40_370
-#    additional_datasets: *cmip7_esmhist
-#    additional_datasets: *cmip7_hist
-#    additional_datasets: *cmip7_warming_level_15_vl
-#    additional_datasets: *cmip7_warming_level_20_vl
-#    additional_datasets: *cmip7_warming_level_15_h
-#    additional_datasets: *cmip7_warming_level_20_h
-#    additional_datasets: *cmip7_warming_level_30_h
-    additional_datasets: *cmip7_warming_level_40_h
-#   additional_datasets: *era5
+        <<: *varsettings11
+    additional_datasets: *cmip7_warming_level_20_esm-h
     scripts: null
+
+#  cmip6_wl30_ssp370:
+#    description: Calculate CDDs for warming level 3.0 (CMIP6, ssp370).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings12
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings12
+#      cdd26:
+#        <<: *varsettings12
+#      cdd28:
+#        <<: *varsettings12
+#      cdd30:
+#        <<: *varsettings12
+#    additional_datasets: *cmip6_warming_level_30_370
+#    scripts: null
+
+#  cmip7_wl30_scen7-h:
+#    description: Calculate CDDs for warming level 3.0 (CMIP7, scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings13
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings13
+#      cdd26:
+#        <<: *varsettings13
+#      cdd28:
+#        <<: *varsettings13
+#      cdd30:
+#        <<: *varsettings13
+#    additional_datasets: *cmip7_warming_level_30_h
+#    scripts: null
+
+#  cmip7_wl30_esm-scen7-h:
+#    description: Calculate CDDs for warming level 3.0 (CMIP7, esm-scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings14
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings14
+#      cdd26:
+#        <<: *varsettings14
+#      cdd28:
+#        <<: *varsettings14
+#      cdd30:
+#        <<: *varsettings14
+#    additional_datasets: *cmip7_warming_level_30_esm-h
+#    scripts: null
+
+#  cmip6_wl40_ssp370:
+#    description: Calculate CDDs for warming level 4.0 (CMIP6, ssp370).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings15
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings15
+#      cdd26:
+#        <<: *varsettings15
+#      cdd28:
+#        <<: *varsettings15
+#      cdd30:
+#        <<: *varsettings15
+#    additional_datasets: *cmip6_warming_level_40_370
+#    scripts: null
+
+#  cmip7_wl40_scen7-h:
+#    description: Calculate CDDs for warming level 4.0 (CMIP7, scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings16
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#       <<: *varsettings16
+#      cdd26:
+#        <<: *varsettings16
+#      cdd28:
+#        <<: *varsettings16
+#      cdd30:
+#        <<: *varsettings16
+#    additional_datasets: *cmip7_warming_level_40_h
+#    scripts: null
+
+#  cmip7_wl40_esm-scen7-h:
+#    description: Calculate CDDs for warming level 4.0 (CMIP7, esm-scen7-h).
+####    <<: *cdd_base
+#    variables:
+#      cdd22: &varsettings17
+#        derive: true
+#        frequency: day
+#        supplementary_variables:
+#          - short_name: areacella
+#            skip: true
+#          - short_name: areacello
+#            skip: true
+#          - short_name: sftlf
+#            skip: true
+#          - short_name: sftof
+#            skip: true
+#      cdd24:
+#        <<: *varsettings17
+#      cdd26:
+#        <<: *varsettings17
+#      cdd28:
+#        <<: *varsettings17
+#      cdd30:
+#        <<: *varsettings17
+#    additional_datasets: *cmip7_warming_level_40_esm-h
+#    scripts: null
 
 #  hi_maps:
 #    description: Plot map of heatindex.
