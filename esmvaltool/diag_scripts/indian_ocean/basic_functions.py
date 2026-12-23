@@ -1,11 +1,12 @@
+"""Provide shared helpers for Indian Ocean diagnostics."""
+
 import logging
-import os
 from pathlib import Path
 
 import iris
 import numpy as np
-from numpy import ma
 import scipy
+from numpy import ma
 
 from esmvaltool.diag_scripts.shared import save_data
 
@@ -73,11 +74,11 @@ def get_provenance_record(
 
 
 def load_data(group_md, variable_group, get_filenames=None):
+    """Load data for a variable group.
+
+    Return a dictionary with dataset names as keys.
     """
-    Load data for a variable group and return a dictionary with 
-    dataset names as keys.
-    """
-    logger.info(f"Loading data for {variable_group}...")
+    logger.info("Loading data for %s...", variable_group)
 
     var_dict = next(
         (
@@ -105,21 +106,24 @@ def load_data(group_md, variable_group, get_filenames=None):
 
 
 def to_set(value):
+    """Convert a value to a set."""
     return set(value) if isinstance(value, list) else {value}
 
 
 def get_prefix(file_or_files):
+    """Get the prefix of a file or list of files."""
     files = (
         file_or_files if isinstance(file_or_files, list) else [file_or_files]
     )
-    return os.path.basename(files[0]).split("_")[0]
+    return Path(files[0]).name.split("_")[0]
 
 
 def fix_cube_attributes(cube):
-    """
-    Convert cube attributes to a standard Python dict for compatibility with
-    ESMValCore. This is needed for Python 3.13 and newer Iris versions where
-    CubeAttrsDict doesn't support .pop() with default values.
+    """Convert cube attributes to a standard Python dict.
+
+    This keeps them compatible with ESMValCore. It is needed for Python 3.13
+    and newer Iris versions where CubeAttrsDict doesn't support .pop() with
+    default values.
     """
     if hasattr(cube, "attributes"):
         print("FIXING CUBE ATTRIBUTES!")
@@ -136,9 +140,9 @@ def load_and_update_dict(metadata, variable, target_dict):
 
 
 def compute_cube_diff(cfg, dict1, dict2, output_basename):
-    """
-    Compute the difference between two cubes or skewness of the result and
-    return a dictionary of results. 1 minus 2.
+    """Compute the difference between two cubes (1 minus 2).
+
+    Return a dictionary of results.
     """
     diff_results = {}
 
@@ -147,32 +151,17 @@ def compute_cube_diff(cfg, dict1, dict2, output_basename):
 
     if dataset1 != dataset2:
         logger.warning(
-            "Datasets do not match: "
-            f"{dataset1} vs {dataset2}. Skipping cube_diff."
+            "Datasets do not match: %s vs %s. Skipping cube_diff.",
+            dataset1,
+            dataset2,
         )
         return None
 
     cube1 = info1["cube"]
     cube2 = info2["cube"]
-    files = list((info1["filename"], info2["filename"]))
+    files = [info1["filename"], info2["filename"]]
     diff_cube = cube1 - cube2
-    logger.info(f"Computed difference for {dataset1}")
-
-    # if skew:
-    #     skew_value = scipy.stats.skew(diff_cube.data, bias=False)
-    #     logger.info(f"Computed skewness for {dataset1}")
-
-    #     # Create a scalar cube to hold the skewness value
-    #     skew_cube = iris.cube.Cube(
-    #         np.array(skew_value),
-    #         long_name="Skewness of difference",
-    #         var_name="skewness",
-    #         units="1",
-    #         attributes=dict(diff_cube.attributes))
-
-    #     result_cube = skew_cube
-    # else:
-    #     result_cube = diff_cube
+    logger.info("Computed difference for %s", dataset1)
 
     diff_results[dataset1] = {"cube": diff_cube, "filename": files}
 
@@ -192,7 +181,6 @@ def compute_cube_diff(cfg, dict1, dict2, output_basename):
 
 def compute_cube_skew(cfg, input_dict, output_basename):
     """Compute the skewness of a cube and return a dictionary of results."""
-
     ((dataset, info),) = input_dict.items()
     cube = info["cube"]
     file = info["filename"]
@@ -303,9 +291,7 @@ def _first_isotherm_crossing(profile, depths, target):
         ):
             continue
 
-        fraction = (target - temperature) / (
-            next_temperature - temperature
-        )
+        fraction = (target - temperature) / (next_temperature - temperature)
         return depths[level] + fraction * (depths[level + 1] - depths[level])
     return None
 
@@ -359,7 +345,8 @@ def _iso_depth_cube(cube, target, time_measure=None):
     ) = _get_iso_depth_layout(cube, time_measure)
     data = ma.asarray(cube.data, dtype=float)
     canonical_data = ma.transpose(
-        data, axes=(depth_dim, *output_source_dims),
+        data,
+        axes=(depth_dim, *output_source_dims),
     )[depth_order]
 
     output_shape = canonical_data.shape[1:]
@@ -384,17 +371,17 @@ def _iso_depth_cube(cube, target, time_measure=None):
     )
 
 
-def iso_depth_3d(CT_cube, t):
+def iso_depth_3d(ct_cube, t):
     """Compute first shallow-to-deep isotherm crossings in a 3D cube.
 
     The input must contain depth, latitude, and longitude coordinates. The
     dimension order is read from the Iris coordinates. Profiles without a
     valid crossing are masked in the returned latitude-longitude cube.
     """
-    return _iso_depth_cube(CT_cube, t)
+    return _iso_depth_cube(ct_cube, t)
 
 
-def iso_depth_4d(CT_cube, t, time_measure):
+def iso_depth_4d(ct_cube, t, time_measure):
     """Compute first shallow-to-deep isotherm crossings in a 4D cube.
 
     The input must contain depth, the coordinate named by ``time_measure``,
@@ -402,4 +389,4 @@ def iso_depth_4d(CT_cube, t, time_measure):
     coordinates. The returned cube orders time first, followed by the other
     non-depth dimensions; profiles without a valid crossing are masked.
     """
-    return _iso_depth_cube(CT_cube, t, time_measure=time_measure)
+    return _iso_depth_cube(ct_cube, t, time_measure=time_measure)

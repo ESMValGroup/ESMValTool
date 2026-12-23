@@ -1,20 +1,19 @@
+"""Plot Indian Ocean diagnostics as longitude-time diagrams."""
 import logging
-import os
 from pathlib import Path
 
-import cmocean
-import iris  # type: ignore
+import iris
 import matplotlib.pyplot as plt
 import numpy as np
-from numpy import ma
 from basic_functions import (
     get_provenance_record,
     iso_depth_4d,
     load_and_update_dict,
 )
 from matplotlib.patches import Rectangle
+from numpy import ma
 
-from esmvaltool.diag_scripts.shared import (  # type: ignore
+from esmvaltool.diag_scripts.shared import (
     group_metadata,
     run_diagnostic,
     save_figure,
@@ -54,7 +53,7 @@ def _collapse_latitude(cube, lat_band=None):
     cube : iris.cube.Cube
         Input cube with latitude coordinate.
     lat_band : float, optional
-        If specified, only collapse over latitudes within 
+        If specified, only collapse over latitudes within
         ±lat_band from the equator.
         E.g., lat_band=2.0 collapses over [-2, 2] latitude.
 
@@ -68,11 +67,11 @@ def _collapse_latitude(cube, lat_band=None):
         if lat_band is not None:
             # Extract only the specified latitude band
             cube = cube.extract(
-                iris.Constraint(latitude=lambda x: -lat_band <= x <= lat_band)
+                iris.Constraint(latitude=lambda x: -lat_band <= x <= lat_band),
             )
             if cube is None:
                 logger.warning(
-                    f"Could not extract latitude band ±{lat_band}"
+                    "Could not extract latitude band ±%s", lat_band,
                 )
                 return None
         masked = ma.masked_invalid(ma.asarray(cube.data, dtype=float))
@@ -138,8 +137,7 @@ def _build_monthly_map_spec(
     colorbar_label,
     output_basename,
     input_filenames,
-    vmin=None,
-    vmax=None,
+    vlims=None,
     lat_band=2.0,
 ):
     """Bundle monthly map rendering settings into a single object."""
@@ -149,16 +147,15 @@ def _build_monthly_map_spec(
         "colorbar_label": colorbar_label,
         "output_basename": output_basename,
         "input_filenames": input_filenames,
-        "vmin": vmin,
-        "vmax": vmax,
+        "vlims": vlims,
         "lat_band": lat_band,
     }
 
 
 def _separate_obs_and_models(plot_dict):
-    """
-    Split a plot_dict into
-    (obs_name, obs_cube, obs_dataset, model_cubes, input_filenames).
+    """Split a plot_dict into its components.
+
+    Returns (obs_name, obs_cube, obs_dataset, model_cubes, input_filenames).
     """
     obs_entry = None
     model_cubes = []
@@ -168,7 +165,7 @@ def _separate_obs_and_models(plot_dict):
         print(f"Processing dataset {dataset} with file(s): {file}")
         input_filenames.update(file if isinstance(file, list) else [file])
         cube = info["cube"]
-        if os.path.basename(file).startswith("OBS"):
+        if Path(str(file)).name.startswith("OBS"):
             obs_entry = (dataset, cube)
         else:
             model_cubes.append(cube)
@@ -212,9 +209,10 @@ def _plot_lontime_panel(ax, fig, lon_points, month_points, panel_spec):
     ]
     n_months = data.shape[0]
 
-    if vmin is None:
+    if panel_spec["vlims"] is not None:
+        vmin, vmax = panel_spec["vlims"]
+    else:
         vmin = np.nanmin(data)
-    if vmax is None:
         vmax = np.nanmax(data)
 
     im = ax.pcolormesh(
@@ -227,7 +225,7 @@ def _plot_lontime_panel(ax, fig, lon_points, month_points, panel_spec):
         shading="nearest",
     )
     fig.colorbar(
-        im, ax=ax, orientation="horizontal", pad=0.15, label=colorbar_label
+        im, ax=ax, orientation="horizontal", pad=0.15, label=colorbar_label,
     )
     ax.set_title(panel_title, fontsize=12)
     ax.set_xlabel("Longitude (°E)")
@@ -239,15 +237,15 @@ def _plot_lontime_panel(ax, fig, lon_points, month_points, panel_spec):
 
 def _prepare_lontime_inputs(plot_dict, lat_band):
     """Split obs and model cubes and collapse latitude for lon-time plots."""
-    obs_entry, model_cubes, input_filenames = (
-        _separate_obs_and_models(plot_dict)
+    obs_entry, model_cubes, input_filenames = _separate_obs_and_models(
+        plot_dict,
     )
     if obs_entry is None:
         return None, None, None, None, None
 
     obs_dataset, raw_obs_cube = obs_entry
     obs_cube = _collapse_latitude(
-        _replace_fill_values(raw_obs_cube.copy()), lat_band=lat_band
+        _replace_fill_values(raw_obs_cube.copy()), lat_band=lat_band,
     )
     if obs_cube is None:
         return None, None, None, None, None
@@ -255,7 +253,7 @@ def _prepare_lontime_inputs(plot_dict, lat_band):
     model_cubes_processed = []
     for mc in model_cubes:
         processed = _collapse_latitude(
-            _replace_fill_values(mc.copy()), lat_band=lat_band
+            _replace_fill_values(mc.copy()), lat_band=lat_band,
         )
         if processed is not None:
             model_cubes_processed.append(processed)
@@ -274,7 +272,7 @@ def _prepare_lontime_inputs(plot_dict, lat_band):
 
 
 def _collect_highlight_biases(
-    plot_dict, highlight_datasets, obs_dataset, obs_data, lat_band=None
+    plot_dict, highlight_datasets, obs_dataset, obs_data, lat_band=None,
 ):
     """Compute bias arrays for highlighted datasets."""
     highlight_biases = {}
@@ -282,19 +280,18 @@ def _collect_highlight_biases(
         if dataset in highlight_datasets and dataset != obs_dataset:
             cube = info["cube"]
             cube_processed = _collapse_latitude(
-                _replace_fill_values(cube.copy()), lat_band=lat_band
+                _replace_fill_values(cube.copy()), lat_band=lat_band,
             )
             if cube_processed is None:
                 continue
             model_data = np.ma.filled(
-                np.ma.asarray(cube_processed.data, dtype=float), np.nan
+                np.ma.asarray(cube_processed.data, dtype=float), np.nan,
             )
             highlight_biases[dataset] = model_data - obs_data
     return highlight_biases
 
 
-def _derive_lontime_limits(
-        variable, obs_data, mm_bias_data, highlight_biases):
+def _derive_lontime_limits(variable, obs_data, mm_bias_data, highlight_biases):
     """Derive colour limits for the lon-time panels."""
     if variable == "tos":
         obs_limits = (25.0, 30.0)
@@ -303,7 +300,7 @@ def _derive_lontime_limits(
         obs_limits = (-vabs, vabs)
     else:
         obs_limits = (np.nanmin(obs_data), np.nanmax(obs_data))
-    
+
     max_bias = np.nanmax(np.abs(mm_bias_data))
     for highlight_bias in highlight_biases.values():
         max_bias = max(max_bias, np.nanmax(np.abs(highlight_bias)))
@@ -340,7 +337,7 @@ def _render_lontime_panels(
 
     n_rows = 2 if highlight_biases else 1
     fig, axes_raw = plt.subplots(
-        n_rows, 3, figsize=(18, 5 * n_rows), constrained_layout=True
+        n_rows, 3, figsize=(18, 5 * n_rows), constrained_layout=True,
     )
     axes = axes_raw.reshape(1, -1) if n_rows == 1 else axes_raw
 
@@ -459,7 +456,7 @@ def plot_lon_time_multimodel(
       Panel 1 — Observed climatology (lon x month).
       Panel 2 — Multi-model median bias (model - obs).
       Panel 3 — Inter-model standard deviation.
-      Panel 4-6 - Bias or comparison of up to three highlighted 
+      Panel 4-6 - Bias or comparison of up to three highlighted
                 datasets (if specified in cfg).
 
     Parameters
@@ -497,7 +494,7 @@ def plot_lon_time_multimodel(
     if colourbar_label is None:
         colourbar_label = _get_colorbar_label(obs_cube)
     mm_median_bias, mm_std = _compute_multimodel_bias_and_std(
-        model_cubes, obs_data
+        model_cubes, obs_data,
     )
 
     highlight_datasets = cfg.get("highlight_datasets", [])[:3]
@@ -518,12 +515,13 @@ def plot_lon_time_multimodel(
     except iris.exceptions.CoordinateNotFoundError:
         month_centres = np.arange(1, obs_data.shape[0] + 1)
 
-    obs_vmin, obs_vmax, derived_bias_vlim = (
-        _derive_lontime_limits(variable, obs_data, 
-                               mm_median_bias, highlight_biases)
+    obs_vmin, obs_vmax, derived_bias_vlim = _derive_lontime_limits(
+        variable, obs_data, mm_median_bias, highlight_biases,
     )
-    bias_vlim = bias_vlim if bias_vlim is not None else derived_bias_vlim*0.8
-    std_vmax = std_vmax if std_vmax is not None else np.nanmax(np.abs(mm_std))*0.8
+    bias_vlim = bias_vlim if bias_vlim is not None else derived_bias_vlim * 0.8
+    std_vmax = (
+        std_vmax if std_vmax is not None else np.nanmax(np.abs(mm_std)) * 0.8
+    )
 
     _render_lontime_panels(
         {
@@ -545,7 +543,7 @@ def plot_lon_time_multimodel(
             "obs_vmax": obs_vmax,
             "bias_vlim": bias_vlim,
             "std_vmax": std_vmax,
-        }
+        },
     )
 
 
@@ -702,16 +700,16 @@ def plot_map_multimodel(
     logger.info("Plotting monthly map plots: %s", output_basename)
 
     obs_entry, model_cubes, input_filenames = _separate_obs_and_models(
-        plot_dict
+        plot_dict,
     )
     if obs_entry is None:
         logger.warning(
-            "No obs found for map plot %s, skipping.", output_basename
+            "No obs found for map plot %s, skipping.", output_basename,
         )
         return
     if not model_cubes:
         logger.warning(
-            "No model data found for map plot %s, skipping.", output_basename
+            "No model data found for map plot %s, skipping.", output_basename,
         )
         return
 
@@ -723,7 +721,7 @@ def plot_map_multimodel(
     obs_data = np.ma.filled(np.ma.asarray(obs_cube.data, dtype=float), np.nan)
 
     mm_median_bias, mm_std = _compute_multimodel_bias_and_std(
-        model_cubes, obs_data
+        model_cubes, obs_data,
     )
 
     try:
@@ -746,8 +744,7 @@ def plot_map_multimodel(
             colourbar_label,
             output_basename + "_clim_obs",
             input_filenames,
-            vmin=np.nanmin(obs_data),
-            vmax=np.nanmax(obs_data),
+            vlims=(np.nanmin(obs_data), np.nanmax(obs_data)),
             lat_band=lat_band,
         ),
     )
@@ -763,8 +760,7 @@ def plot_map_multimodel(
             colourbar_label,
             output_basename + "_model_bias",
             input_filenames,
-            vmin=-bias_vlim,
-            vmax=bias_vlim,
+            vlims=(-bias_vlim, bias_vlim),
             lat_band=lat_band,
         ),
     )
@@ -779,8 +775,7 @@ def plot_map_multimodel(
             colourbar_label,
             output_basename + "_stddev",
             input_filenames,
-            vmin=0,
-            vmax=np.nanmax(mm_std),
+            vlims=(0, np.nanmax(mm_std)),
             lat_band=lat_band,
         ),
     )
@@ -807,19 +802,19 @@ def _select_pressure_level(cube, dataset, pressure_level, rtol=1e-4):
     try:
         plev = cube.coord("air_pressure")
     except iris.exceptions.CoordinateNotFoundError as exc:
-        raise PressureLevelError(
-            f"{dataset}: no air_pressure coordinate"
-        ) from exc
+        msg = f"{dataset}: no air_pressure coordinate"
+        raise PressureLevelError(msg) from exc
 
     points_pa = np.atleast_1d(plev.units.convert(plev.points, "Pa"))
     matches = np.flatnonzero(
-        np.isclose(points_pa, pressure_level, rtol=rtol, atol=0.0)
+        np.isclose(points_pa, pressure_level, rtol=rtol, atol=0.0),
     )
     if matches.size != 1:
-        raise PressureLevelError(
+        msg = (
             f"{dataset}: {pressure_level:g} Pa not found "
             f"(available: {np.round(points_pa).tolist()} Pa)"
         )
+        raise PressureLevelError(msg)
 
     plev_dims = cube.coord_dims(plev)
     if not plev_dims:
@@ -835,7 +830,7 @@ def _is_reference(info):
     filenames = info["filename"]
     if not isinstance(filenames, (list, tuple, set)):
         filenames = [filenames]
-    return any(os.path.basename(str(f)).startswith("OBS") for f in filenames)
+    return any(Path(str(f)).name.startswith("OBS") for f in filenames)
 
 
 def _check_required_datasets(plot_dict, kept_dict, skipped, description):
@@ -849,18 +844,20 @@ def _check_required_datasets(plot_dict, kept_dict, skipped, description):
     """
     skipped_refs = [ds for ds in skipped if _is_reference(plot_dict[ds])]
     if skipped_refs:
-        raise PressureLevelError(
+        msg = (
             f"{description}: reference dataset(s) {skipped_refs} missing a "
             "required pressure level; cannot compute biases."
         )
+        raise PressureLevelError(msg)
 
     n_models = sum(not _is_reference(info) for info in kept_dict.values())
     if n_models < 2:
-        raise PressureLevelError(
+        msg = (
             f"{description}: only {n_models} model(s) left after skipping "
             f"{skipped}; at least two are needed for the multi-model "
             "statistics."
         )
+        raise PressureLevelError(msg)
 
     if skipped:
         logger.warning(
@@ -980,16 +977,16 @@ def _compute_wind_shear(plot_dict, pressure_top, pressure_bottom):
 
 
 def _create_iso_depth_dict(
-    cfg,
     plot_dict,
     iso_level=20.0,
     time_measure="month_number",
+    *,
     apply_coastal_mask=True,
 ):
     """Create a plot_dict with 4D cubes converted to isotherm depth.
 
     Optionally applies a robust local-neighborhood coastal mask to remove
-    isolated shallow outliers (Seychelles) that can skew 
+    isolated shallow outliers (Seychelles) that can skew
     zonal means and multi-model stats.
     """
     new_plot_dict = {}
@@ -1003,8 +1000,9 @@ def _create_iso_depth_dict(
                 lat_all = iso_cube.coord("latitude").points
                 lon_all = iso_cube.coord("longitude").points
                 lat_mask = lat_all <= COASTAL_MASK_LAT_MAX
-                lon_mask = (lon_all >= COASTAL_MASK_LON_MIN) \
-                            & (lon_all <= COASTAL_MASK_LON_MAX)
+                lon_mask = (lon_all >= COASTAL_MASK_LON_MIN) & (
+                    lon_all <= COASTAL_MASK_LON_MAX
+                )
 
                 box_mask = lat_mask[:, None] & lon_mask[None, :]  # (lat, lon)
 
@@ -1021,11 +1019,9 @@ def _create_iso_depth_dict(
 
 
 def main(cfg):
-    """
-    Plot monthly climatologies for multiple datasets and observations.
-    """
-    LAT_BAND_AVG = cfg.get(
-        "lat_band_avg", 2.0
+    """Plot monthly climatologies for multiple datasets and observations."""
+    lat_band_avg = cfg.get(
+        "lat_band_avg", 2.0,
     )  # Default to ±2° if not specified
     input_data = cfg["input_data"].values()
     grouped_data = group_metadata(input_data, "dataset")
@@ -1035,7 +1031,7 @@ def main(cfg):
         {},
         {},
     )
-    for _group_name, group_md in grouped_data.items():
+    for group_md in grouped_data.values():
         load_and_update_dict(group_md, "eio_wind_monthly", eio_wind_monthly)
         load_and_update_dict(group_md, "eio_sst_monthly", eio_sst_monthly)
         load_and_update_dict(group_md, "eio_theta_monthly", eio_theta_monthly)
@@ -1044,7 +1040,6 @@ def main(cfg):
     logger.info("Data loaded, now plotting.")
 
     eio_t20d_monthly = _create_iso_depth_dict(
-        cfg,
         eio_theta_monthly,
         iso_level=20.0,
         time_measure="month_number",
@@ -1062,13 +1057,13 @@ def main(cfg):
         {
             "cmap_list": ["cmo.delta", "BrBG", "RdPu"],
             "title": (
-                f"Indian Ocean equatorial zonal wind (surface, 1000 hPa, ±{LAT_BAND_AVG}°) "
+                f"Indian Ocean equatorial zonal wind (surface, 1000 hPa, ±{lat_band_avg}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_wind_surface",
             "colourbar_label": "Zonal wind speed / m $\\mathregular{s^{-1}}$",
             "variable": "ua",
-            "lat_band": LAT_BAND_AVG,
+            "lat_band": lat_band_avg,
         },
     )
     plot_lon_time_multimodel(
@@ -1078,13 +1073,13 @@ def main(cfg):
             "cmap_list": ["cmo.delta", "BrBG", "RdPu"],
             "title": (
                 "Indian Ocean equatorial zonal wind shear "
-                f"(200 hPa - 850 hPa, ±{LAT_BAND_AVG}°) "
+                f"(200 hPa - 850 hPa, ±{lat_band_avg}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_wind_shear",
             "colourbar_label": "Zonal wind speed / m $\\mathregular{s^{-1}}$",
             "variable": "ua",
-            "lat_band": LAT_BAND_AVG,
+            "lat_band": lat_band_avg,
         },
     )
     plot_lon_time_multimodel(
@@ -1092,12 +1087,14 @@ def main(cfg):
         eio_sst_monthly,
         {
             "cmap_list": ["RdYlBu_r", "RdBu_r", "RdPu"],
-            "title": (f"Indian Ocean equatorial SST (±{LAT_BAND_AVG}°) "
-                       "— monthly climatology"),
+            "title": (
+                f"Indian Ocean equatorial SST (±{lat_band_avg}°) "
+                "— monthly climatology"
+            ),
             "output_basename": "lon_time_eio_sst",
             "colourbar_label": "SST / $^\\circ$C",
             "variable": "tos",
-            "lat_band": LAT_BAND_AVG,
+            "lat_band": lat_band_avg,
         },
     )
     plot_lon_time_multimodel(
@@ -1107,13 +1104,13 @@ def main(cfg):
             "cmap_list": ["cmo.deep", "cmo.tarn", "RdPu"],
             "title": (
                 f"Indian Ocean equatorial 20°C isotherm depth "
-                f"(±{LAT_BAND_AVG}°) "
+                f"(±{lat_band_avg}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_t20d",
             "colourbar_label": "Isotherm depth / m",
             "variable": "t20d",
-            "lat_band": LAT_BAND_AVG,
+            "lat_band": lat_band_avg,
         },
     )
     plot_lon_time_multimodel(
@@ -1123,14 +1120,14 @@ def main(cfg):
             "cmap_list": ["cmo.rain", "BrBG", "RdPu"],
             "title": (
                 f"Indian Ocean equatorial precipitation "
-                f"(±{LAT_BAND_AVG}°) "
+                f"(±{lat_band_avg}°) "
                 "— monthly climatology"
             ),
             "output_basename": "lon_time_eio_pr",
             "colourbar_label": "Precipitation / mm day$^{-1}$",
             "variable": "pr",
             "bias_vlim": 6,
-            "lat_band": LAT_BAND_AVG,
+            "lat_band": lat_band_avg,
         },
     )
 
@@ -1141,7 +1138,7 @@ def main(cfg):
         title="Indian Ocean equatorial zonal wind — monthly climatology",
         colourbar_label="Zonal wind speed / m $\\mathregular{s^{-1}}$",
         output_basename="map_eio_wind_surface",
-        lat_band=LAT_BAND_AVG,
+        lat_band=lat_band_avg,
     )
     plot_map_multimodel(
         cfg,
@@ -1150,17 +1147,17 @@ def main(cfg):
         title="Indian Ocean equatorial SST — monthly climatology",
         colourbar_label="SST / $^\\circ$C",
         output_basename="map_eio_sst",
-        lat_band=LAT_BAND_AVG,
+        lat_band=lat_band_avg,
     )
     plot_map_multimodel(
         cfg,
         eio_t20d_monthly,
         cmap_list=["cmo.deep", "cmo.tarn", "RdPu"],
-        title="Indian Ocean equatorial 20°C " \
+        title="Indian Ocean equatorial 20°C "
         "isotherm depth — monthly climatology",
         colourbar_label="Isotherm depth / m",
         output_basename="map_eio_t20d",
-        lat_band=LAT_BAND_AVG,
+        lat_band=lat_band_avg,
     )
     plot_map_multimodel(
         cfg,
@@ -1169,7 +1166,7 @@ def main(cfg):
         title="Indian Ocean equatorial precipitation — monthly climatology",
         colourbar_label="Precipitation / mm day$^{-1}$",
         output_basename="map_eio_pr",
-        lat_band=LAT_BAND_AVG,
+        lat_band=lat_band_avg,
     )
 
 

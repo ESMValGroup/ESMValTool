@@ -1,3 +1,4 @@
+"""Plot monthly climatologies for Indian Ocean CMIP diagnostics."""
 import logging
 from pathlib import Path
 
@@ -143,7 +144,7 @@ def _plot_monthly_series(
     plt.ylabel(y_title, fontsize=12)
     plt.title(title, fontsize=14)
     plt.legend(bbox_to_anchor=(1.05, 1), loc="upper left")
-    plt.grid(True)
+    plt.grid()
     plt.tight_layout()
 
     provenance_record = get_provenance_record(
@@ -159,10 +160,7 @@ def _plot_monthly_series(
 
 
 def plot_ts(cfg, plot_dict, title, y_title, output_basename):
-    """
-    Plot monthly values for all datasets in a single figure.
-    """
-
+    """Plot monthly values for all datasets in a single figure."""
     logger.info("Plotting monthly timeseries")
     input_filenames = set()
     series_items = []
@@ -189,12 +187,9 @@ def plot_ts(cfg, plot_dict, title, y_title, output_basename):
 
 
 def plot_ts_gradient(
-    cfg, plot_dict_west, plot_dict_east, title, y_title, output_basename
+    cfg, plot_dict_west, plot_dict_east, title, y_title, output_basename,
 ):
-    """
-    Plot monthly gradient (west - east) for all datasets in a single figure.
-    """
-
+    """Plot monthly gradient (west-east) for all datasets."""
     logger.info("Plotting monthly gradient timeseries")
     input_filenames = set()
     series_items = []
@@ -217,10 +212,10 @@ def plot_ts_gradient(
         file_east = dict_info_east["filename"]
 
         input_filenames.update(
-            file_west if isinstance(file_west, list) else [file_west]
+            file_west if isinstance(file_west, list) else [file_west],
         )
         input_filenames.update(
-            file_east if isinstance(file_east, list) else [file_east]
+            file_east if isinstance(file_east, list) else [file_east],
         )
 
         values_west = _monthly_values(cube_west, dataset)
@@ -230,7 +225,7 @@ def plot_ts_gradient(
 
         # Both are month-indexed, so a month missing from either is a gap.
         series_items.append(
-            {"dataset": dataset, "values": values_west - values_east}
+            {"dataset": dataset, "values": values_west - values_east},
         )
 
     _plot_monthly_series(
@@ -255,7 +250,7 @@ def main(cfg):
         east_pr_monthly,
         west_pr_monthly,
     ) = {}, {}, {}, {}, {}
-    for _group_name, group_md in grouped_data.items():
+    for group_md in grouped_data.values():
         load_and_update_dict(group_md, "ceio_wind_monthly", ceio_wind_monthly)
         load_and_update_dict(group_md, "east_sst_monthly", east_sst_monthly)
         load_and_update_dict(group_md, "west_sst_monthly", west_sst_monthly)
@@ -266,35 +261,35 @@ def main(cfg):
     plot_ts(
         cfg,
         ceio_wind_monthly,
-        "Monthly climatological 1000-hPa zonal wind in CEIO (70°–90°E, 5°S–5°N)",
+        "Monthly climatological 1000-hPa zonal wind in CEIO (70°-90°E, 5°S-5°N)",
         "Zonal wind speed / m $\\mathregular{s^{-1}}$",
         "ceio_winds_monthly",
     )
     plot_ts(
         cfg,
         east_sst_monthly,
-        "Monthly climatological SST in the EEIO (90°–110°E, 10°S–0°N)",
+        "Monthly climatological SST in the EEIO (90°-110°E, 10°S-0°N)",
         "SST / $^\\circ$C",
         "east_sst_monthly",
     )
     plot_ts(
         cfg,
         west_sst_monthly,
-        "Monthly climatological SST in the WEIO (50°–70°E, 10°S–10°N)",
+        "Monthly climatological SST in the WEIO (50°-70°E, 10°S-10°N)",
         "SST / $^\\circ$C",
         "west_sst_monthly",
     )
     plot_ts(
         cfg,
         east_pr_monthly,
-        "Monthly climatological precipitation in the EEIO (90°–110°E, 10°S–0°N)",
+        "Monthly climatological precipitation in the EEIO (90°-110°E, 10°S-0°N)",
         "Precipitation / mm day$^{-1}$",
         "east_pr_monthly",
     )
     plot_ts(
         cfg,
         west_pr_monthly,
-        "Monthly climatological precipitation in the WEIO (50°–70°E, 10°S–10°N)",
+        "Monthly climatological precipitation in the WEIO (50°-70°E, 10°S-10°N)",
         "Precipitation / mm day$^{-1}$",
         "west_pr_monthly",
     )

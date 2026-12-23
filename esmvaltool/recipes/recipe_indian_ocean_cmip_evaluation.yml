@@ -6,14 +6,14 @@ documentation:
     Diagnostic tool for evaluating equatorial Indian Ocean processes.
 
   description: |
-    This recipe evaluates how well CMIP6 climate models simulate 
-    equatorial Indian Ocean processes by producing scatter plots, 
-    Taylor diagrams, longitude-time plots, monthly time series, 
-    and equatorial region analyses. These figures compare model-simulated 
-    sea surface temperatures, subsurface ocean temperatures, winds, and 
-    precipitation against observational data. 
-    The diagnostics are helpful for assessing whether models realistically 
-    capture Indian Ocean Dipole dynamics and coupled ocean-atmosphere 
+    This recipe evaluates how well CMIP6 climate models simulate
+    equatorial Indian Ocean processes by producing scatter plots,
+    Taylor diagrams, longitude-time plots, monthly time series,
+    and equatorial region analyses. These figures compare model-simulated
+    sea surface temperatures, subsurface ocean temperatures, winds, and
+    precipitation against observational data.
+    The diagnostics are helpful for assessing whether models realistically
+    capture Indian Ocean Dipole dynamics and coupled ocean-atmosphere
     interactions that are important for regional climate predictability.
 
   authors:
@@ -246,7 +246,7 @@ preprocessors:
     extract_season:
       season: SON
     custom_order: true
- 
+
 # Taylor plots
   IO_atm_seas:
     extract_region:
@@ -600,7 +600,7 @@ diagnostics:
         preprocessor: east_pole_anomalies_son_ts
         additional_datasets:
           *tos_datasets
-      
+
     scripts:
       scatter_script:
         script: /data/users/hannah.ellis/ESMValTool/esmvaltool/diag_scripts/indian_ocean/cmip_scatter_portrait.py

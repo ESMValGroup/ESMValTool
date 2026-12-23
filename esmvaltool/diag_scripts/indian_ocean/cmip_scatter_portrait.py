@@ -1,11 +1,12 @@
+"""Plot relationships among Indian Ocean climate diagnostics."""
+
 import csv
 import logging
-import os
 from pathlib import Path
 
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
-import iris  # type: ignore
+import iris
 import matplotlib.pyplot as plt
 import numpy as np
 from basic_functions import (
@@ -18,11 +19,11 @@ from basic_functions import (
     load_data,
     to_set,
 )
-from iris.coords import AuxCoord, DimCoord  # type: ignore
-from iris.cube import Cube  # type: ignore
+from iris.coords import AuxCoord, DimCoord
+from iris.cube import Cube
 from matplotlib.colors import TwoSlopeNorm
 
-from esmvaltool.diag_scripts.shared import (  # type: ignore
+from esmvaltool.diag_scripts.shared import (
     group_metadata,
     run_diagnostic,
     save_data,
@@ -70,20 +71,17 @@ def as_scalar(cube, method="mean"):
     if method == "mean":
         if cube.ndim == 0:
             return float(cube.data)
-        return float(
-            cube.collapsed(cube.dim_coords, iris.analysis.MEAN).data
-        )
+        return float(cube.collapsed(cube.dim_coords, iris.analysis.MEAN).data)
     if method == "std":
         return float(cube.collapsed("time", iris.analysis.STD_DEV).data)
     if method == "raw":
         return float(cube.data)
-    raise ValueError(f"Unsupported scalar reduction method: {method}")
+    msg = f"Unsupported scalar reduction method: {method}"
+    raise ValueError(msg)
 
 
 def get_obs_dataset_name(data_dict, candidates):
-    """
-    Return the first observational dataset name available in the dictionary.
-    """
+    """Return the first obs dataset name in the dictionary."""
     if not data_dict:
         return None
     for candidate in candidates:
@@ -270,8 +268,7 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
         norm=norm_main,
     )
     ax_main.set_xticks(np.arange(len(metric_names)))
-    ax_main.set_xticklabels(metric_names, rotation=45, 
-                            ha="right", fontsize=10)
+    ax_main.set_xticklabels(metric_names, rotation=45, ha="right", fontsize=10)
     ax_main.set_yticks(np.arange(len(ordered_models)))
     ax_main.set_yticklabels(ordered_models, fontsize=9)
     ax_main.set_title(
@@ -287,9 +284,7 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
     # mean absolute normalized bias column.
     ax_gap.axis("off")
 
-    finite_mean_abs = model_mean_abs_scaled[
-        np.isfinite(model_mean_abs_scaled)
-    ]
+    finite_mean_abs = model_mean_abs_scaled[np.isfinite(model_mean_abs_scaled)]
     vmax_mean_abs = np.nanmax(finite_mean_abs) if finite_mean_abs.size else 1.0
     vmax_mean_abs = 1.0 if vmax_mean_abs == 0 else vmax_mean_abs
 
@@ -344,15 +339,15 @@ def plot_bias_heatmap(cfg, matrix, model_names, metric_names, ancestors):
 
 
 def get_iso_data(cfg, group_md, variable):
+    """Compute T20D from 3D temperature fields.
+
+    Return a dataset-mean cube dictionary.
     """
-    Compute T20D from 3D temperature fields and 
-    return dataset-mean cube dictionary.
-    """
-    logger.info(f"Processing iso data for variable: {variable}")
+    logger.info("Processing iso data for variable: %s", variable)
     iso_results = {}
 
-    ISO_LEVEL = 20  # Define the isotherm level for T20D
-    FILL_VALUE = 1e20  # Define the fill value for masking
+    iso_level = 20  # Define the isotherm level for T20D
+    fill_value = 1e20  # Define the fill value for masking
 
     # Load temperatures using load_data
     temp_data = load_data(group_md, variable, get_filenames=True)
@@ -365,11 +360,10 @@ def get_iso_data(cfg, group_md, variable):
     cube = info["cube"]
     file = info["filename"]
 
-    t20d_cube = iso_depth_3d(cube, ISO_LEVEL)
+    t20d_cube = iso_depth_3d(cube, iso_level)
 
     # Apply masking
-    masked_data = np.ma.masked_values(t20d_cube.data, FILL_VALUE)
-    # masked_mask = np.ma.getmask(masked_data)
+    masked_data = np.ma.masked_values(t20d_cube.data, fill_value)
 
     # Assign masked data back to cube
     t20d_cube.data = masked_data
@@ -406,7 +400,7 @@ def get_iso_data(cfg, group_md, variable):
         t20d_cube,
     )  ## or t20d_mean?
 
-    logger.info(f"T20D processed and saved for {dataset}")
+    logger.info("T20D processed and saved for %s", dataset)
     return iso_results
 
 
@@ -418,7 +412,7 @@ def _format_scatter_figure(fig, x_label, y_label, title, correlation=None):
     ax.tick_params(axis="both", labelsize=16)
     ax.set_title(title, fontsize=18)
     ax.legend(bbox_to_anchor=(1.05, 0.93), loc="upper left", fontsize=10)
-    ax.grid(True)
+    ax.grid()
     if correlation is not None:
         plt.text(
             1.22,
@@ -428,7 +422,7 @@ def _format_scatter_figure(fig, x_label, y_label, title, correlation=None):
             fontsize=14,
             verticalalignment="top",
             horizontalalignment="right",
-            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
+            boxstyle="round", facecolor="white", alpha=0.8,
         )
     # Fixed margins (no tight bbox) keep every saved image the same size;
     # the right margin leaves room for the legend and correlation box.
@@ -470,10 +464,12 @@ def scat_mean_vs_std(
         cfg,
         mean_dict,
         std_dict,
-        x_label,
-        y_label,
-        title,
-        output_basename,
+        {
+            "x_label": x_label,
+            "y_label": y_label,
+            "title": title,
+            "output_basename": output_basename,
+        },
         x_obs_candidates=obs_candidates,
         y_obs_candidates=obs_candidates,
         statistics=("mean", "stddev", "corr"),
@@ -485,7 +481,7 @@ def find_matching_y_data(dataset, y_dict, colors, i):
     if dataset in y_dict:
         return y_dict[dataset], dataset, colors[i]
 
-    logger.warning(f"{dataset} not found in y_dict. Skipping...")
+    logger.warning("%s not found in y_dict. Skipping...", dataset)
     return None, None, None
 
 
@@ -640,7 +636,8 @@ def _plot_scatter_observation(x_dict, y_dict, candidates):
 
 def _get_model_correlation(model_pairs, output_basename):
     """Return correlation when at least two valid, varying model pairs exist."""
-    if len(model_pairs) < 2:
+    min_required_pairs = 2
+    if len(model_pairs) < min_required_pairs:
         logger.info(
             "Correlation omitted for %s: fewer than two valid model pairs.",
             output_basename,
@@ -651,8 +648,7 @@ def _get_model_correlation(model_pairs, output_basename):
     all_y = np.asarray([pair[2] for pair in model_pairs], dtype=float)
     if np.ptp(all_x) == 0 or np.ptp(all_y) == 0:
         logger.info(
-            "Correlation omitted for %s because a model variable is "
-            "constant.",
+            "Correlation omitted for %s because a model variable is constant.",
             output_basename,
         )
         return None
@@ -663,10 +659,8 @@ def scat_plot(
     cfg,
     x_dict,
     y_dict,
-    x_label,
-    y_label,
-    title,
-    output_basename,
+    plot_metadata,
+    *,
     x_obs_candidates=(),
     y_obs_candidates=(),
     statistics=("mean", "corr"),
@@ -676,8 +670,14 @@ def scat_plot(
 
     Observation candidates are selected independently for the x and y
     variables, allowing (for example) NCEP wind to pair with HadISST SST.
+    ``plot_metadata`` contains the axis labels, title, and output basename.
     ``statistics`` sets the provenance statistics tags for the figure.
     """
+    x_label = plot_metadata["x_label"]
+    y_label = plot_metadata["y_label"]
+    title = plot_metadata["title"]
+    output_basename = plot_metadata["output_basename"]
+
     logger.info("Creating general scatter plot...")
     # Define plot
     fig = plt.figure(figsize=(10, 6))
@@ -713,7 +713,7 @@ def scat_plot(
     # Calculate and log correlation
     correlation = _get_model_correlation(model_pairs, output_basename)
     if correlation is not None:
-        logger.info(f"Correlation between x and y: {correlation:.2f}")
+        logger.info("Correlation between x and y: %.2f", correlation)
 
     _format_scatter_figure(fig, x_label, y_label, title, correlation)
 
@@ -727,7 +727,7 @@ def scat_plot(
         plot_types=["scatter"],
     )
     save_figure(output_basename, provenance_record, cfg)
-    logger.info(f"Scatter plot saved: {output_basename}")
+    logger.info("Scatter plot saved: %s", output_basename)
     plt.close()
 
 
@@ -746,7 +746,7 @@ def _load_grouped_data(cfg, grouped_data):
         west_sst_son_ts,
     ) = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
     for group_name, group_md in grouped_data.items():
-        logger.info(f"Processing group: {group_name}")
+        logger.info("Processing group: %s", group_name)
         # If checks are necessary as not all
         # models/obs (group names) have all variables.
 
@@ -998,15 +998,18 @@ def _compute_diagnostics_bias(cfg, data, obs_values, obs_refs, excluded):
 
 def _generate_scatter_plots(cfg, data):
     """Generate all scatter and mean-vs-std diagnostic plots."""
-
     scat_plot(
         cfg,
         data["sst_grad"],
         data["therm_tilt"],
-        "SST gradient / $^\\circ$C",
-        "Thermocline tilt / m",
-        "SON WEIO–EEIO SST gradient versus west–east T20D-depth tilt",
-        "sst_vs_tilt",
+        {
+            "x_label": "SST gradient / $^\\circ$C",
+            "y_label": "Thermocline tilt / m",
+            "title": (
+                "SON WEIO-EEIO SST gradient versus west-east T20D-depth tilt"
+            ),
+            "output_basename": "sst_vs_tilt",
+        },
         x_obs_candidates=OBS_ENTRIES["sst"],
         y_obs_candidates=OBS_ENTRIES["ocean"],
     )
@@ -1014,10 +1017,14 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["sst_grad"],
         data["ceio_winds"],
-        "SST gradient / $^\\circ$C",
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "SON WEIO–EEIO SST gradient versus CEIO 1000-hPa zonal wind",
-        "sst_vs_winds",
+        {
+            "x_label": "SST gradient / $^\\circ$C",
+            "y_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "title": (
+                "SON WEIO-EEIO SST gradient versus CEIO 1000-hPa zonal wind"
+            ),
+            "output_basename": "sst_vs_winds",
+        },
         x_obs_candidates=OBS_ENTRIES["sst"],
         y_obs_candidates=OBS_ENTRIES["wind"],
     )
@@ -1025,10 +1032,15 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["ceio_winds"],
         data["therm_tilt"],
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "Thermocline tilt / m",
-        "SON CEIO 1000-hPa zonal wind versus west–east T20°C-depth tilt",
-        "winds_vs_tilt",
+        {
+            "x_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "y_label": "Thermocline tilt / m",
+            "title": (
+                "SON CEIO 1000-hPa zonal wind versus "
+                "west-east T20°C-depth tilt"
+            ),
+            "output_basename": "winds_vs_tilt",
+        },
         x_obs_candidates=OBS_ENTRIES["wind"],
         y_obs_candidates=OBS_ENTRIES["ocean"],
     )
@@ -1036,10 +1048,12 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["ceio_winds"],
         data["skew_dmi"],
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "Skewness of DMI",
-        "SON CEIO 1000-hPa zonal wind versus skewness of DMI",
-        "winds_vs_skew",
+        {
+            "x_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "y_label": "Skewness of DMI",
+            "title": "SON CEIO 1000-hPa zonal wind versus skewness of DMI",
+            "output_basename": "winds_vs_skew",
+        },
         x_obs_candidates=OBS_ENTRIES["wind"],
         y_obs_candidates=OBS_ENTRIES["dmi"],
     )
@@ -1047,10 +1061,15 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["ceio_winds"],
         data["sctr_t20d"],
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "SCTR 20$^\\circ$C isotherm depth / m",
-        "SON CEIO 1000-hPa zonal wind versus SCTR 20°C isotherm depth",
-        "winds_vs_sctr",
+        {
+            "x_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "y_label": "SCTR 20$^\\circ$C isotherm depth / m",
+            "title": (
+                "SON CEIO 1000-hPa zonal wind versus "
+                "SCTR 20°C isotherm depth"
+            ),
+            "output_basename": "winds_vs_sctr",
+        },
         x_obs_candidates=OBS_ENTRIES["wind"],
         y_obs_candidates=OBS_ENTRIES["ocean"],
     )
@@ -1058,10 +1077,12 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["east_sst_son"],
         data["west_sst_son"],
-        "EEIO SST / $^\\circ$C",
-        "WEIO SST / $^\\circ$C",
-        "SON EEIO SST versus WEIO SST",
-        "east_sst_vs_west_sst",
+        {
+            "x_label": "EEIO SST / $^\\circ$C",
+            "y_label": "WEIO SST / $^\\circ$C",
+            "title": "SON EEIO SST versus WEIO SST",
+            "output_basename": "east_sst_vs_west_sst",
+        },
         x_obs_candidates=OBS_ENTRIES["sst"],
         y_obs_candidates=OBS_ENTRIES["sst"],
     )
@@ -1069,10 +1090,12 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["ceio_winds"],
         data["east_sst_son"],
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "EEIO SST / $^\\circ$C",
-        "SON CEIO 1000-hPa zonal wind versus EEIO SST",
-        "winds_vs_east_sst",
+        {
+            "x_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "y_label": "EEIO SST / $^\\circ$C",
+            "title": "SON CEIO 1000-hPa zonal wind versus EEIO SST",
+            "output_basename": "winds_vs_east_sst",
+        },
         x_obs_candidates=OBS_ENTRIES["wind"],
         y_obs_candidates=OBS_ENTRIES["sst"],
     )
@@ -1080,10 +1103,12 @@ def _generate_scatter_plots(cfg, data):
         cfg,
         data["ceio_winds"],
         data["west_sst_son"],
-        "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
-        "WEIO SST / $^\\circ$C",
-        "SON CEIO 1000-hPa zonal wind versus WEIO SST",
-        "winds_vs_west_sst",
+        {
+            "x_label": "Zonal wind speed in CEIO / m $\\mathregular{s^{-1}}$",
+            "y_label": "WEIO SST / $^\\circ$C",
+            "title": "SON CEIO 1000-hPa zonal wind versus WEIO SST",
+            "output_basename": "winds_vs_west_sst",
+        },
         x_obs_candidates=OBS_ENTRIES["wind"],
         y_obs_candidates=OBS_ENTRIES["sst"],
     )
@@ -1168,24 +1193,21 @@ def plot_region_boxes_map(
             va="center",
             transform=projection,
             zorder=4,
-            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
+            boxstyle="round", facecolor="white", alpha=0.8,
         )
 
     ax.set_title("Indian Ocean diagnostic regions", fontsize=16)
 
     provenance_record = get_provenance_record(
-        "Map of the Indian Ocean diagnostic regions (WEIO, EEIO, CEIO, "
-        "SCTR).",
+        "Map of the Indian Ocean diagnostic regions (WEIO, EEIO, CEIO, SCTR).",
         [],
     )
     save_figure(output_basename, provenance_record, cfg, figure=fig)
-    logger.info(f"Region boxes map saved: {output_basename}")
+    logger.info("Region boxes map saved: %s", output_basename)
 
 
 def main(cfg):
-    """
-    Main function to compute and plot scatter diagnostics.
-    """
+    """Compute and plot scatter diagnostics."""
     logger.info("Starting main diagnostic process.")
     input_data = cfg["input_data"].values()
     grouped_data = group_metadata(input_data, "dataset")

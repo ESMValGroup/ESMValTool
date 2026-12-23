@@ -1,18 +1,20 @@
+"""Create Taylor diagrams for Indian Ocean CMIP diagnostics."""
+
 import logging
 from pathlib import Path
 
-import iris  # type: ignore
+import iris
 import matplotlib.pyplot as plt
 import numpy as np
-from numpy import ma
 from basic_functions import (
     get_provenance_record,
     iso_depth_3d,
     iso_depth_4d,
     load_and_update_dict,
 )
+from numpy import ma
 
-from esmvaltool.diag_scripts.shared import (  # type: ignore
+from esmvaltool.diag_scripts.shared import (
     group_metadata,
     run_diagnostic,
     save_figure,
@@ -32,15 +34,15 @@ SEASON_LABELS = {0: "DJF", 1: "MAM", 2: "JJA", 3: "SON"}
 
 
 def calculate_taylor_stats(model_cube, obs_cube):
-    """
-    Calculate Taylor diagram statistics for a 
-    given model and observation cube.
+    """Calculate Taylor diagram statistics for a model and observation cube.
 
-    Returns a dictionary with keys 'correlation', 'stddev', 
+    Returns a dictionary with keys 'correlation', 'stddev',
     'std_obs', and 'rmse'.
     """
-    model_data = np.asarray(model_cube.data, dtype=float).flatten()
-    obs_data = np.asarray(obs_cube.data, dtype=float).flatten()
+    model_data = ma.filled(ma.asarray(model_cube.data, dtype=float), np.nan)
+    obs_data = ma.filled(ma.asarray(obs_cube.data, dtype=float), np.nan)
+    model_data = model_data.flatten()
+    obs_data = obs_data.flatten()
     valid_mask = (
         np.isfinite(model_data)
         & np.isfinite(obs_data)
@@ -87,9 +89,9 @@ def calculate_taylor_stats(model_cube, obs_cube):
 
 
 def _separate_obs_and_models(plot_dict):
-    """
-    Split plot_dict metadata into obs entries, 
-    model entries and file list.
+    """Split plot_dict metadata into obs entries.
+
+    Also returns the model entries and file list.
     """
     input_filenames = set()
     obs_entries = {}
@@ -139,7 +141,7 @@ def _get_available_seasons(obs_entries, model_entries):
             cube = info["cube"]
             try:
                 points = np.atleast_1d(
-                    cube.coord("season_number").points
+                    cube.coord("season_number").points,
                 ).astype(int)
                 seasons.update(points.tolist())
             except iris.exceptions.CoordinateNotFoundError:
@@ -159,10 +161,11 @@ def _plot_taylor_model_points(
     """Plot model points and the reference observation point."""
     max_std_ratio = 1.2
     plotted_points = 0
+    negative_models = []
 
     for model_idx, (model_name, model_info) in enumerate(
-        model_entries.items()
-        ):
+        model_entries.items(),
+    ):
         model_cube = model_info["cube"]
         if season_number is not None:
             model_cube = _slice_cube_for_season(model_cube, season_number)
@@ -178,6 +181,12 @@ def _plot_taylor_model_points(
 
         corr = np.clip(corr, -1.0, 1.0)
         if corr < 0.0:
+            logger.warning(
+                "%s has negative correlation (%.2f); not shown.",
+                model_name,
+                corr,
+            )
+            negative_models.append(model_name)
             continue
 
         std_ratio = stats["stddev"] / obs_std
@@ -199,6 +208,17 @@ def _plot_taylor_model_points(
         )
         max_std_ratio = max(max_std_ratio, std_ratio)
         plotted_points += 1
+
+    if negative_models:
+        ax.text(
+            0.0,
+            -0.08,
+            "Not shown (r < 0): " + ", ".join(negative_models),
+            transform=ax.transAxes,
+            fontsize=8,
+            va="top",
+            wrap=True,
+        )
 
     # Plot obs reference point at (corr=1, std_ratio=1).
     ax.plot(
@@ -255,12 +275,12 @@ def _decorate_taylor_panel(ax, max_std_ratio, panel_title, plotted_points):
         "Normalised standard deviation ($\\sigma / \\sigma_{obs}$)",
         labelpad=20,
     )
-    ax.grid(True, alpha=0.4)
+    ax.grid(alpha=0.4)
     ax.set_title(panel_title)
 
     if plotted_points == 0:
         ax.text(
-            np.deg2rad(30), 0.9, "No valid points", ha="center", va="center"
+            np.deg2rad(30), 0.9, "No valid points", ha="center", va="center",
         )
 
 
@@ -273,9 +293,7 @@ def _plot_taylor_panel(
     season_number=None,
 ):
     """Plot one Taylor diagram panel on the provided axis."""
-    model_colors = plt.get_cmap("tab20")(
-        np.linspace(0, 1, len(model_entries))
-    )  # type: ignore[attr-defined]
+    model_colors = plt.get_cmap("tab20")(np.linspace(0, 1, len(model_entries)))  # type: ignore[attr-defined]
 
     for obs_name, obs_info in obs_entries.items():
         obs_cube = obs_info["cube"]
@@ -304,7 +322,7 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
     logger.info("Plotting Taylor diagram: %s", output_basename)
 
     input_filenames, obs_entries, model_entries = _separate_obs_and_models(
-        plot_dict
+        plot_dict,
     )
 
     if not obs_entries:
@@ -338,7 +356,7 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
 
         for idx, season_number in enumerate(seasons):
             season_label = SEASON_LABELS.get(
-                int(season_number), f"Season {int(season_number)}"
+                int(season_number), f"Season {int(season_number)}",
             )
             _plot_taylor_panel(
                 flat_axes[idx],
@@ -353,9 +371,7 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
             flat_axes[idx].set_visible(False)
 
         handles, labels = flat_axes[0].get_legend_handles_labels()
-        by_label = dict(
-            zip(labels, handles, strict=True)
-        )
+        by_label = dict(zip(labels, handles, strict=True))
         fig.legend(
             by_label.values(),
             by_label.keys(),
@@ -377,9 +393,7 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
         )
 
         handles, labels = ax.get_legend_handles_labels()
-        by_label = dict(
-            zip(labels, handles, strict=True)
-        )
+        by_label = dict(zip(labels, handles, strict=True))
         ax.legend(
             by_label.values(),
             by_label.keys(),
@@ -402,14 +416,13 @@ def plot_taylor(cfg, plot_dict, title, output_basename):
 
 def _replace_fill_values(cube, fill_value=1e20):
     """Replace values >= fill_value with NaN in a cube's data array."""
-    data = np.asarray(cube.data, dtype=float)
+    data = ma.filled(ma.asarray(cube.data, dtype=float), np.nan)
     data[data >= fill_value] = np.nan
     cube.data = ma.masked_invalid(data)
     return cube
 
 
 def _create_iso_depth_dict(
-    cfg,
     plot_dict,
     iso_level=20.0,
     time_measure=None,
@@ -437,10 +450,7 @@ def _create_iso_depth_dict(
 
 
 def main(cfg):
-    """
-    Create Taylor diagrams for seasonal and annual 
-    Indian Ocean diagnostics.
-    """
+    """Create Taylor diagrams for seasonal and annual diagnostics."""
     input_data = cfg["input_data"].values()
     grouped_data = group_metadata(input_data, "dataset")
     io_wind_seas, io_pr_seas, io_sst_seas, io_theta_seas = {}, {}, {}, {}
@@ -451,7 +461,7 @@ def main(cfg):
         {},
     )
 
-    for _group_name, group_md in grouped_data.items():
+    for group_md in grouped_data.values():
         load_and_update_dict(group_md, "IO_wind_seas", io_wind_seas)
         load_and_update_dict(group_md, "IO_wind_annual", io_wind_annual)
         load_and_update_dict(group_md, "IO_sst_seas", io_sst_seas)
@@ -464,10 +474,10 @@ def main(cfg):
     logger.info("Data loaded, now plotting.")
 
     io_t20d_seas = _create_iso_depth_dict(
-        cfg, io_theta_seas, iso_level=20.0, time_measure="season_number"
+        io_theta_seas, iso_level=20.0, time_measure="season_number",
     )
     io_t20d_annual = _create_iso_depth_dict(
-        cfg, io_theta_annual, iso_level=20.0, time_measure=None
+        io_theta_annual, iso_level=20.0, time_measure=None,
     )
 
     seasonal_plots = {
